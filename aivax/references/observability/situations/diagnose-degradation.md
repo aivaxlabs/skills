@@ -43,6 +43,7 @@ Identify the dominant cause of the degradation, connect it to a resource or a se
 ## Validation
 
 - The dominant cause is supported by evidence (timestamps, token counts, tool counts, error messages).
+- For a latency change, run the same short prompt before and after when safe, and compare timing, tokens, tool count, and model name. Do not claim improvement from a single sample when latency is variable.
 - The recommended change is ordered by safety and behavior risk.
 - The user has approved the change before any mutation.
 - After the change, the next observation window reflects the expected delta.

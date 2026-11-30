@@ -27,11 +27,12 @@ Identify the failure layer: retrieval, ranking, source data, gateway RAG setting
 
 ## Actions
 
-1. Run a direct semantic search with the original terms and filter, and a low min score. Capture the candidates.
-2. Compare the candidates with the expected documents and inspect `timestamps.updatedAt` when freshness matters. If evidence is absent, check indexing and filter eligibility before blaming ingestion, chunking, or reranking.
-3. If the expected documents are in the candidates but not in the gateway's top K, adjust the top K and the min score.
-4. If the gateway's top K includes the expected documents but the answer ignores them, the issue is generation. Tighten the system instruction and switch to a model that is stronger on grounding.
-5. Run a test conversation through the gateway to validate.
+1. When the answer came from a real interaction, open the originating conversation or RAG transaction first and record the exact query, filter, and gateway settings that ran. Do not rely on the user's paraphrase.
+2. Run a direct semantic search with the original terms and filter, and a low min score. Capture the candidates.
+3. Compare the candidates with the expected documents and inspect `timestamps.updatedAt` when freshness matters. If evidence is absent, check indexing and filter eligibility before blaming ingestion, chunking, or reranking.
+4. If the expected documents are in the candidates but not in the gateway's generated context, adjust the top K and the min score.
+5. If the gateway's top K includes the expected documents but the answer ignores them, the issue is generation. Tighten the system instruction and switch to a model that is stronger on grounding.
+6. Run a test conversation through the gateway to validate.
 
 ## Validation
 

@@ -12,6 +12,8 @@ This sub-skill owns AIVAX AI Gateways. A gateway is the configured runtime for a
 - `situations/design-gateway.md`: design a gateway from scratch.
 - `situations/attach-skills-and-tools.md`: attach skills, MCP sources, protocol functions, and built-in functions to a gateway.
 - `situations/edit-gateway-safely.md`: edit a gateway's parameters with the smallest safe change.
+- `situations/inspect-routing.md`: report the configured route and the route observed in recent conversations.
+- `situations/debug-failed-request.md`: debug one failed, empty, or wrong-model gateway request.
 
 ## When To Use AI Gateways
 
@@ -111,5 +113,7 @@ A gateway is the dominant cost driver for most accounts. The model choice, the R
 - A worker endpoint must be implemented or debugged: load `references/gateway-workers/`.
 - A protocol function must be defined or served: load `references/protocol-functions/`.
 - A parameter must be edited: load `situations/edit-gateway-safely.md`.
-- A gateway is failing: load `references/observability/situations/diagnose-degradation.md`.
-- A gateway is expensive: load `references/cost-monitoring/situations/optimize-spend.md`.
+- Which model, skills, collections, tools, or providers are actually active: load `situations/inspect-routing.md`.
+- One request failed, returned no answer, or used the wrong model or tool: load `situations/debug-failed-request.md`.
+- A gateway is failing, slower, or lower quality than before: load `references/observability/situations/diagnose-degradation.md`.
+- A gateway is expensive: load `references/cost-monitoring/situations/investigate-cost-spike.md`.

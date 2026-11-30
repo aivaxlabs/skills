@@ -1,6 +1,6 @@
 ---
 name: aivax-agentic-tests
-description: Create, run, inspect, cancel, schedule, and compare AIVAX Agentic Tests using the implemented conversational simulator-and-judge schema. Covers persisted test definitions and runs, ephemeral SSE evaluations, exact request fields, thresholds, run states, results, conversations, usage, cost, and notifications.
+description: Create, run, and compare AIVAX Agentic Tests — bounded simulated conversations judged against goal and validation criteria. Load when the agent must author a test definition, queue or stream an evaluation, interpret run outcome and score, or compare repeated runs.
 ---
 
 # Agentic Tests

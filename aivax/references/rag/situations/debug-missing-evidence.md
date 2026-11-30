@@ -13,8 +13,8 @@ Determine whether the document is missing from the collection, not yet indexed, 
 
 ## Decision Tree
 
-1. Does the document exist in the collection? Browse the collection with a filter for the expected term. If the document is not in the listing, it was never indexed or it was deleted.
-2. Is the document still queued or already indexed? Browse with `?state=queued` or `?state=indexed` and inspect the document state. Do not use `state=error`: the listing does not implement that filter. Wait for indexing before testing retrieval.
+1. Does the document exist in the collection? Browse the collection with a filter for the expected term: `GET /api/v1/collections/<id>/documents?filter=<term>`. If the document is not in the listing, it was never indexed or it was deleted. Add `?order_by=updated_at_desc` to surface the newest documents first.
+2. Is the document still queued or already indexed? Browse with `?state=queued` or `?state=indexed` and inspect the document state. Do not use `state=error`: the listing does not implement that filter. Wait for indexing before testing retrieval. Each item carries `createdAt`, `updatedAt`, `indexState`, and `approximateTokenCount`; use them to tell a stale or unindexed document from one that was never imported, and to spot empty or oversized texts.
 3. Does the exact `filter` exclude it? Check the document's tags, metadata types, name, and dates against the expression. Compare `/api/v2/query/browse` with the same filter against semantic retrieval using the same filter before changing ranking settings.
 4. Is the collection attached to the gateway? View the gateway and check `parameters.knowledgeCollections`. If the collection is not in the list, attach it.
 5. Is the min score too high? Lower it. A high min score rejects documents that would otherwise be returned.
@@ -45,6 +45,7 @@ Determine whether the document is missing from the collection, not yet indexed, 
 
 ## Escalation
 
+- Documents exist but retrieval still fails: load `situations/inspect-retrieval.md` to show the retrieval evidence before changing more settings.
 - The document is in the collection but the embedding is wrong: rebuild vectors or re-ingest the document with a fix.
 - The collection context is missing or wrong: edit the collection metadata with `PUT /api/v1/collections/<id>`.
 - The query strategy is not strong enough: try a different strategy or load `references/rerankers/`.

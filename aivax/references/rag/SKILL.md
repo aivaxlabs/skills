@@ -12,6 +12,9 @@ This sub-skill owns retrieval-augmented generation on AIVAX: collections, docume
 - `situations/design-rag-pipeline.md`: design a RAG pipeline from scratch.
 - `situations/debug-missing-evidence.md`: the expected document is not in the retrieval results.
 - `situations/debug-bad-answer.md`: the answer is wrong, incomplete, hallucinated, or uncited.
+- `situations/inspect-retrieval.md`: show what was retrieved and why a query matched, without changing settings.
+- `situations/expose-collection-via-mcp.md`: expose collections as tools through the Collections MCP server.
+- `situations/ingest-media-files.md`: turn PDFs, scans, audio, or video into searchable documents with Media Injector.
 - `situations/evaluate-groundedness.md`: measure whether the answer is grounded in the retrieved evidence.
 
 ## When To Use RAG
@@ -98,17 +101,6 @@ These rules describe the deprecated `/api/v1/query` and `/api/v1/answer`.
 - Filters constrain matched documents, not authorization. With `includeReferences: true`, `referencedDocuments` are expanded separately without reapplying the filter. Keep it false when all returned content must satisfy the constraint.
 - The document-browsing endpoint's query-string `filter` uses a different search syntax; do not copy RAG filter expressions into it. `/api/v2/query/browse` takes RAG filter expressions.
 
-## Collections MCP
-
-The Streamable HTTP server at `https://inference.aivax.net/v1/mcp/collections` exposes collections as tools, authenticated with an account bearer key.
-
-- Configure it with headers: `X-Mcp-Collection-Id` (required, comma-separated collection IDs), `X-Mcp-Collection-Name` (tool name prefix), `X-Mcp-Naming-Convention` (`default` or `agent`), `X-Mcp-Top-K`, `X-Mcp-Min-Score`, `X-Mcp-Reranker`, and `X-Mcp-Allow-Write: yes` for the write and delete tools.
-- Tools, as `default` / `agent` names after the prefix: search (`_search` / `_read`), browse (`_browse_documents` / `_list`), get document (`_get_document` / `_get`), write (`_create_or_update_document` / `_write`), and delete (`_delete_document` / `_delete`).
-- Browse lists indexed documents without semantic search: optional `filter`, `sort` (`createdAt` default, `updatedAt`, `indexedAt`, `name`), `descending`, `include_content` (default false), `limit` (1 to 50, default 20), and `cursor` (the returned `next_cursor`, sent with the same sort, descending, and filter).
-- Get document reads one document by its exact `name`, including documents not yet indexed, with optional 1-based `start_line` and `end_line`. One call returns at most 100,000 characters; read long documents in line ranges.
-- Select tools with `X-Mcp-Enabled-Tools: search, browse` (keys `search`, `browse`, `write`, `delete`; `browse` also exposes get document; write and delete still need `X-Mcp-Allow-Write: yes`). Omitting the header exposes all tools; an empty or unrecognized allowlist exposes none. Refresh MCP discovery after changing it.
-- Search, browse, and get document count against the plan's search rate limit.
-
 ## Minimal Examples
 
 ```json
@@ -130,10 +122,6 @@ POST /api/v1/answer
 ```
 
 Split long sources into retrieval-ready documents before upsert or JSONL import; ordinary document ingestion does not segment them automatically. Use `references/text-tools/situations/segment-text.md` when segmentation is needed.
-
-## Media Injector
-
-Use Media Injector when the useful knowledge sits inside a source file (PDF report, manual, policy, image, scan, audio, video) that has not already been split into retrieval-ready text. Upload the file through the collection's Import from files flow (`media/chunk` then `media/complete`); each file spawns a media-processing job tracked under Batch, with states `queued`, `processing`, `completed`, `failed`, or `cancelled`. The job writes concise factual documents in the source's predominant language and queues them for indexing; it does not preserve the source as one searchable document. Optional processing context steers which facts matter but cannot add absent facts. After completion, review the generated documents (wording, coverage, sensitive data) and wait for indexing before testing search. Prefer direct document upsert or JSONL import when exact wording, deterministic boundaries, stable names, or application-controlled metadata are required.
 
 ## Validation
 
@@ -157,6 +145,9 @@ Use Media Injector when the useful knowledge sits inside a source file (PDF repo
 
 - The expected document is missing: load `situations/debug-missing-evidence.md`.
 - The answer is wrong: load `situations/debug-bad-answer.md`.
+- The user asks what was retrieved or why a query matched: load `situations/inspect-retrieval.md`.
+- The user wants to expose collections to an MCP client: load `situations/expose-collection-via-mcp.md`.
+- The knowledge sits in PDFs, scans, audio, or video that are not retrieval-ready text: load `situations/ingest-media-files.md`.
 - The user wants a custom reranker: load `references/rerankers/`.
 - The task is to design a new pipeline: load `situations/design-rag-pipeline.md`.
 - The request fails with 429 or a transient error: load `references/resilience/situations/rate-limit-429.md`.

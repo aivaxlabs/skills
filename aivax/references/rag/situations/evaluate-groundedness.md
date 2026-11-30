@@ -56,6 +56,7 @@ Quantify the groundedness of the RAG answers and identify the failure mode (retr
 - LLM-as-judge is not the same as human review. Use it for volume, not for ground truth.
 - A small sample can miss long-tail failures. Run a larger sample when the overall metrics are marginal.
 - A high groundedness score with a low recall score means the model is sticking to the evidence but missing important evidence. Fix retrieval, not generation.
+- Standalone retrieval quality does not prove gateway answers are good, and bad generation can look like bad retrieval until the retrieved context is inspected. Report collection coverage gaps separately from ranking and generation gaps.
 
 ## Escalation
 
