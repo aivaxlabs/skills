@@ -24,6 +24,8 @@ For integrated models, discover provider tags in `_details.provider_model.provid
 
 Confirm these names in the live catalog before recommending them. `@z-ai/glm-5.3-flashx-legal` accepts text, image, and video, supports tools and structured output, and publishes reasoning efforts `max`, `high`, and `low`. `@particle-ai/particle-1` accepts text and images, supports tools, and publishes reasoning efforts `max`, `xhigh`, `high`, `medium`, `low`, `minimal`, and `none`. Neither name accepts an inline `#routing` suffix.
 
+Subscription models are integrated models whose names start with `@aivax-subscription/`. They are billed to the plan's subscription model allowance instead of the balance and ignore `temperature` (do not tune it). Recent additions to confirm in the live catalog: `@aivax-subscription/glm-5.4` (coding flagship, 500k context, text only), `@aivax-subscription/gpt-6.2-astra`, `@aivax-subscription/gpt-6.2-sol`, and `@aivax-subscription/gpt-6-luna` (500k context, text only). Check the catalog for capabilities and reasoning efforts before use; see `references/account/situations/inspect-balance-and-usage.md` for the allowance behavior.
+
 ## Decision Fields
 
 For every candidate model, capture the following decision axes before recommending it. These are comparison labels, not guaranteed JSON field names: MCP and HTTP catalogs differ. Read the returned capabilities and provider metadata, and verify unfamiliar fields with `aivax_search_context`.
@@ -40,7 +42,7 @@ For every candidate model, capture the following decision axes before recommendi
 | `speed` | Latency class. Real-time workloads need a fast class. |
 | `intelligence` | Quality class. Hard reasoning needs a high class. |
 | `pricing` | Input, output, cached input, audio input prices per million tokens. |
-| `plan_availability` | Whether the model is available on Free, Pro, Max. |
+| `plan_availability` | Whether the model is reachable for the account's plan line (Free, Enterprise, or Coding). |
 | `flags` | Preview, deprecated, unstable, regional, BYOK-only. In `models.json`, `flags.isDeprecating` is true only for an explicitly deprecated model. In `/v1/models`, `_details.provider_model.is_deprecated` is also true for a model released more than 12 months ago. |
 | `cache` | Whether the model supports cached input (lower cost on repeated prefixes). |
 

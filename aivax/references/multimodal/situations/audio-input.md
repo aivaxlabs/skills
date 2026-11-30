@@ -51,7 +51,7 @@ Transcribe-then-reason:
 
 ## Failure Modes
 
-- Unsupported format: convert to a supported format before sending.
+- Unsupported format: convert to a supported format before sending. Invalid base64 or audio that cannot be decoded returns `400` ("The supplied audio file could not be decoded."), not a server error: fix the payload, do not retry it unchanged.
 - Audio too long: split into segments. Each segment gets a separate transcription or audio input.
 - Transcription mistranscribes names or jargon: post-process the transcript with a small text model before sending to the main model.
 

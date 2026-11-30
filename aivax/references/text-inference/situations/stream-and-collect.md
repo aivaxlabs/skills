@@ -26,6 +26,7 @@ Stream a chat completion to the user or to a downstream system, accumulate the a
 The SSE stream emits events with `data:` prefixes. Each event is a JSON object that is a partial chat-completion chunk. Parse each event, accumulate:
 
 - `choices[i].delta.content`: append to the assistant text buffer.
+- `choices[i].delta.reasoning`: reasoning models emit reasoning in this field, usually before the answer text, but reasoning, tool events, and content of one assistant turn can interleave. Keep a separate reasoning buffer and start the content buffer at the first `delta.content`; do not treat a stretch of reasoning-only chunks as a stall.
 - `choices[i].delta.tool_calls`: append to a tool-call buffer. The first event may have only `id`; later events add `function.name` and `function.arguments`.
 - `choices[i].finish_reason`: capture the last non-null value (`stop`, `tool_calls`, `length`, `content_filter`).
 - The last chunk before `[DONE]` has an empty `delta` and carries the `usage` block when the server reports it. `[DONE]` itself has no JSON payload.
@@ -58,6 +59,7 @@ for event in stream:
 - The accumulated text is non-empty and matches the expected length.
 - Every tool call has a non-empty `function.name` and a parseable `function.arguments` (JSON).
 - The `usage` block has `prompt_tokens`, `completion_tokens`, and `total_tokens` (or a normalized equivalent). On Chat Completions, `prompt_tokens` counts the full input, including `prompt_tokens_details.cached_tokens`.
+- Providers report usage once at the end, cumulatively on every chunk, or split across chunks; the server normalizes this, so the final `usage` block is the request total. In a consumer, keep the latest `usage` object seen rather than summing per-chunk `usage` values: providers that report cumulatively would be double counted by a sum.
 - The `finish_reason` is one of the expected values.
 - The trace ID is recorded in the conversation.
 

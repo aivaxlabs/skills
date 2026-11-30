@@ -72,7 +72,7 @@ Multimodal calls can be expensive. Compare the cost of a multimodal-capable mode
 
 ## Limits
 
-- The Free plan has a context cap. Multimodal content counts against the context.
+- Unverified Free accounts have an input context cap; multimodal content counts against the context. Verified accounts and coding plans have no cap.
 - Some models support a subset of modalities. Verify with `aivax_list_models`.
 - Insufficient balance returns 402.
 

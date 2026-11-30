@@ -18,6 +18,7 @@ Recover from a temporary failure without losing the user's work, without spendin
 3. Did the response include `Retry-After`? Wait for that interval before a safe retry. Otherwise back off exponentially with jitter, starting at 500ms, doubling, capping at 30s.
    A stream that stops sending data for 180 seconds fails with `stream_idle_timeout`. Before any output was produced it is safe to retry within this policy; after partial output, follow `situations/partial-failure.md` instead of retrying blindly.
 4. After three failures with the same class, open the circuit breaker. Switch to an approved fallback or surface the error. A `500` does not guarantee that another attempt will succeed.
+5. Keep the client retry budget small: AIVAX already retries transient inference failures internally. Integrated models fail over between providers, and subscription models (names starting with `@aivax-subscription/`) are retried against the same provider a few times before any failover decision. Stacking many aggressive client retries on top of that multiplies latency and cost; prefer one or two spaced client retries and a fallback.
 
 ## Actions
 

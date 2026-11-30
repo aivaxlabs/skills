@@ -46,7 +46,7 @@ AIVAX errors fall into a small number of classes. The agent should classify befo
 
 ### Unavailable Dependency (503)
 
-- Dependency failures and HTTP dependency timeouts normally return `503` with `Retry-After`. A vendor name is not required in the message; classify by status and code, not provider-name matching.
+- Dependency failures and HTTP dependency timeouts normally return `503` with `Retry-After`. A vendor name is not required in the message; classify by status and code, not provider-name matching. The server classifies unavailable dependencies (providers and other external services) as upstream service failures, so a transient dependency outage surfaces as a `503` with a stable, vendor-neutral message rather than a generic internal error; this does not change the retry policy.
 - Dependency-side auth, balance, timeout, and throttling failures can surface as `503`; do not mistake them for the caller's `401`, `402`, `403`, or `429`.
 - For model failures, verify availability with `aivax_list_models` and inspect gateway model, base address, and key configuration without exposing secrets.
 - Use bounded retries through `references/resilience/situations/transient-failure.md`; honor `Retry-After` and inspect mutation state first.

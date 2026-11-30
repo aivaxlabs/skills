@@ -134,7 +134,7 @@ Every inference call consumes balance, request quota, and possibly token-rate qu
 
 ## Limits
 
-- The Free plan has a context cap. Confirm the selected model and prompt fit before sending.
+- Unverified Free accounts have an input context cap. Confirm the selected model and prompt fit before sending; verified accounts and coding plans have no cap.
 - Some models support only a subset of the parameters. Verify with `aivax_list_models` or `aivax_search_context`.
 - The account option `parameters.zeroDataRetentionOnly` (set through `PUT /api/v1/accounts`, which replaces `parameters`: read first and preserve the rest) restricts integrated text inference to providers with zero data retention, before routing options are applied. A model with no such provider fails with a client error that names the restriction; choose another model or ask the account owner to change the setting. It does not affect BYOK gateways. Per-provider policy is in `technicalInfo.dataCollection` of `providers[]` in `models.json`.
 - Public keys (`pk-aiv-`) cannot call integrated models directly. They call only the full AI Gateway UUID, with stripped tool surfaces.

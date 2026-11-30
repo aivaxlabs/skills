@@ -22,7 +22,7 @@ Operate AIVAX through the user's account surface (MCP tools, account APIs, publi
 When the AIVAX Account Management MCP is configured, the three core tools are:
 
 - `aivax_invoke_function` — invoke any account-scoped AIVAX API with a hostless path such as `/api/v1/ai-gateways` and an optional JSON `body`. The server forwards the current authorization.
-- `aivax_list_models` — list integrated models and AI gateways with capabilities, pricing, context window, modality, plan availability, and flags. Use `name_filter` for focused discovery.
+- `aivax_list_models` — list integrated models and AI gateways with capabilities, pricing, context window, modality, and flags. Use `name_filter` for focused discovery. Flags include `available-to-current-plan` / `unavailable-to-current-plan`: models differ by plan line (Free, Enterprise, Coding), so check them before recommending a model to a different account.
 - `aivax_search_context` — search AIVAX documentation and API reference before acting on unfamiliar fields, endpoints, enums, or behaviors. Use `search_type: "api-function-reference"`, `"documentation-manual"`, or `"all"`.
 
 If a tool is unavailable in the current client, use only an equivalent authenticated MCP or account API surface exposed by that client. Ask the user for the base URL and authorization mechanism when neither is configured.
@@ -69,7 +69,7 @@ POST /api/v1/auth/oauth
 
 - `clientName` is 3–64 characters and `reason` is 3–500 characters, after trimming. `returnUrl` must be an absolute `http` or `https` URL without credentials, a fragment, repeated query keys, or the keys `access_token`, `expires_in`, or `error`. It cannot point at the AIVAX console.
 - Request at least one permission. Names are case-insensitive: `InferenceText`, `InferenceGenerations`, `ResourcesWrite`, `ResourcesRead`, `RagWrite`, `RagRead`, `ManagementAnalytics`, `Account`, `InferenceRealtime`, `WebUtilities`, `AccountIdentity`. `ManagementKeys`, `All`, `None`, and unknown names are rejected. Each route declares the permission it requires. A key missing that permission receives 403 naming the missing flags.
-- The response is `authorizationUrl` and `expiresIn`. The request expires in one hour and can be used once. Send the account holder to `authorizationUrl`. Approval happens in the console; do not call an authorize route from the agent.
+- The response is `authorizationUrl` and `expiresIn`. The request expires in one hour as reported by `expiresIn`, but it is retained for only ten minutes and can be used once. Send the account holder to `authorizationUrl`. Approval happens in the console; do not call an authorize route from the agent.
 - On approval, the console redirects to `returnUrl` with `access_token` and `expires_in`. Denial redirects with `error=access_denied`. No refresh token is issued. The application key always includes `AccountIdentity` plus the approved permissions.
 - List approved applications with `GET /api/v1/accounts/applications` (`id`, `name`, `permissions`, `createdAt`, `expiresAt`, `usedAt`). Revoke one with `DELETE /api/v1/accounts/api-key/<id>` after explicit approval. See `references/account/`.
 

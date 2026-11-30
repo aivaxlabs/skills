@@ -36,7 +36,7 @@ The balance response includes:
 - `usage24h`: recent spend.
 - `plan`: account plan.
 - `storageUsage`: current account storage usage.
-- `subscriptionModelUsage`: service-allowance snapshot with `consumptions` by type, `usedPercent`, `resetAt`, `isExhausted`, and usage-share `details`. Requests to subscription models (names starting with `@aivax-subscription/`) consume the `ModelInference` allowance instead of the balance.
+- `subscriptionModelUsage`: service-allowance snapshot with `consumptions` by type, `usedPercent`, `resetAt`, `isExhausted`, and usage-share `details`. Requests to subscription models (names starting with `@aivax-subscription/`) consume the monthly subscription model allowance (`InferenceMonthly`) instead of the balance.
 - `planLimits`: included storage and `includesSubscriptionModels`, whether the plan defines a subscription-model allowance.
 - When the subscription-model allowance is exhausted, or the plan does not include it, a request to a subscription model returns `429`. It is never routed to another model or charged to the balance; use another model explicitly or wait for `resetAt`. Do not treat this `429` as a retryable rate limit.
 
