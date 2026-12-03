@@ -39,7 +39,7 @@ Start here. Load only the sub-skill the intent needs, and compose several only w
 | Inspect or cancel scheduled hook activations for a web chat client | `references/hook-schedules/` |
 | Read or mutate files inside the shell sandbox (account + X-Shell-User-Id) | `references/shell-io/` |
 | Save, search, or manage persisted memories in the `@memories` collection | `references/memories/` |
-| Check account notifications or the unread count | `references/notifications/` |
+| List account notifications, check the unread count, or mark selected notifications as read by known ID without listing | `references/notifications/` |
 | Design or debug a batch workflow/job/items | `references/batch/` |
 | Run a call in the background with `async`, or read, cancel, or delete queued generations | `references/resilience/` (async generation) |
 | Combine multiple AIVAX capabilities into a single workflow | `references/composition/` |
@@ -61,7 +61,7 @@ Either way, read the live source of truth before mutating and never invent field
 
 1. Classify the intent and load the right sub-skill from the Router Matrix.
 2. Discover the environment: MCP available? Auth configured? Plan and balance sufficient? Model or gateway exists?
-3. Read current state for every resource you intend to touch.
+3. Read current state for each resource you intend to touch, except when `references/platform-rules/safe-mutations.md` specifies a different path because reading would change state.
 4. If the contract needs a capability the loaded sub-skill lacks, switch to the right one; do not invent endpoints.
 5. Apply the smallest change that satisfies the request. Prefer reversible operations.
 6. Validate through the same user-facing or telemetry path: a gateway change by a test conversation, RAG by a query, a chat client by a session or talk URL, batch by item inspection or export.

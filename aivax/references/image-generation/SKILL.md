@@ -34,7 +34,7 @@ The request accepts only:
 
 - `input` (required): a non-empty prompt string or a non-empty array of prompt strings.
 - `count` (optional): an integer from 1 to 4; defaults to one image per prompt.
-- `model` (required): the catalog `name` from `GET /api/v1/information/image-models.json`, in `@provider/model` form. Unprefixed names from before the 2026-11-01 review still resolve until 2026-12-01.
+- `model` (required): the exact `name` from the current catalog at `GET /api/v1/information/image-models.json`, in `@provider/model` form.
 - `referenceImages` (optional): at most 16 entries, each a safe absolute HTTP(S) URL or a `data:image/png`, `data:image/jpeg`, `data:image/webp`, or `data:image/gif` base64 data URI of up to 8 MB. Use this only when the selected model has the reference-image capability flag in the catalog.
 - `size` (optional): `"1024x1024"` or `{ "width": 1024, "height": 1024 }`, each side 64–4096 px; defaults to 1080x1920. The model may adjust it to dimensions it supports.
 - `format` (optional): `png`, `jpeg`, or `webp`; when omitted, the image is returned in the format the model produced.

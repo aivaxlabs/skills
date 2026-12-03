@@ -1,6 +1,6 @@
 # Safe Mutations
 
-Every AIVAX account mutation follows the same contract. The contract exists because most AIVAX endpoints shallow-merge, several accept destructive bulk operations, and many have user-facing blast radius. The contract is independent of which sub-skill triggers the mutation.
+Follow this contract for AIVAX account mutations unless a resource-specific exception below applies. It exists because most AIVAX endpoints shallow-merge, several accept destructive bulk operations, and many have user-facing blast radius.
 
 ## Required Sequence
 
@@ -12,6 +12,8 @@ Every AIVAX account mutation follows the same contract. The contract exists beca
 6. **Verify resource state after the mutation.** `GET` again and confirm the change landed only where intended.
 7. **Validate through the relevant product path.** Gateway: a real or test conversation. RAG: `/api/v2/query` or a transaction. Chat client: a session or talk URL. Batch: items view or export. Skill: gateway attachment and a test conversation. Cost: re-check usage after the next window.
 8. **Report what changed, what was verified, and what risk remains.** Include resource IDs, request IDs, and the next observation window.
+
+**Exception: mark selected notifications as read.** Use known IDs with `POST /api/v1/notifications/read` without a preflight GET, list-based ID lookup, or post-write GET of the resource. `GET /api/v1/notifications` marks all notifications as read. Verify HTTP 200 and `data.count` from the POST; use `GET /api/v1/notifications/unread/count` only if the remaining unread total is needed. If IDs are missing, ask for them instead of listing.
 
 ## Approval Gates
 

@@ -1,6 +1,6 @@
 ---
 name: aivax-notifications
-description: Read AIVAX account notifications and the unread count. Load when the agent must check account alerts such as balance warnings, list notifications newest-first, or count unread notifications.
+description: List AIVAX account alerts, count unread notifications, or mark selected notifications as read.
 ---
 
 # Notifications
@@ -18,13 +18,15 @@ Use this sub-skill to:
 - Check account alerts such as low-balance warnings.
 - List notifications for monitoring or status checks.
 - Count unread notifications before deciding whether anything needs attention.
+- Mark specific notifications as read when their IDs are already known.
 
 Do not use this sub-skill to investigate spend behind an alert or to audit conversation history. Those causes belong to other skills (see Escalation).
 
 ## Endpoints
 
 - `GET /api/v1/notifications`: list notification summaries, newest first, then mark all account notifications as read. Each returned item contains `id`, `createdAt`, `type`, `subject`, `message`, and `readAt` (`readAt` is null when the item was unread at listing time).
-- `GET /api/v1/notifications/unread/count`: return `{"count": N}` with the number of unread notifications without marking them as read.
+- `GET /api/v1/notifications/unread/count`: return the number of unread notifications in `data.count` without marking them as read.
+- `POST /api/v1/notifications/read`: send `{"ids":["019f66a9-4f81-7d41-add7-569eac61bb63"]}` with 1–100 notification UUID strings. Only matching unread notifications of the authenticated account are marked read. HTTP 200 returns the number newly marked in `data.count`, not the remaining unread total. Missing, empty, oversized, or invalid `ids` return 400.
 
 ## Notification Types
 
@@ -32,13 +34,13 @@ The `type` field is a string and new types can appear; do not hard-code an exhau
 
 ## Validation
 
-1. Call `GET /api/v1/notifications/unread/count` first when the pre-list unread count is needed.
-2. Then call `GET /api/v1/notifications` and verify the list is ordered newest-first and each item carries the documented fields.
-3. Do not validate the pre-list count against a new count after listing: the list operation marks notifications as read.
+- **Count only:** call `GET /api/v1/notifications/unread/count` and read `data.count`; do not list.
+- **List:** only when marking all notifications as read is acceptable. If needed, get the unread count before listing. Verify newest-first order and the documented fields; a count after listing does not measure the pre-list state.
+- **Mark selected as read:** send only the known IDs. Do not call `GET /api/v1/notifications` before or after the POST; it marks all notifications as read. Verify HTTP 200 and report `data.count` as the number newly marked, not a per-ID result. Call `GET /api/v1/notifications/unread/count` only if the remaining unread total is needed.
 
 ## Limits
 
-- This surface exposes no separate delete, dismiss, or mark-as-read endpoint. Do not invent one; listing itself marks all account notifications as read.
+- No separate delete or dismiss operation is exposed. If the IDs for a selective update are missing, ask for them instead of listing notifications.
 - Only the minimal summary fields are returned; full delivery or audit history is not available here.
 
 ## Escalation

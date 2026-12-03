@@ -66,14 +66,14 @@ Each configured integration has a server-generated `hookKey`, returned in the cl
 - EvolutionApi: `/api/v1/intl/evolution-api/<client-id>/<hook-key>/hook`
 - Kapso: `/api/v1/intl/kapso/<client-id>/<hook-key>/hook`
 
-A wrong key returns 401. The legacy URLs without `<hook-key>` keep working until 2026-12-01 and then return 410; move providers to the keyed URL before that date. Clients configured earlier receive a key on the next client read or integration update.
+A wrong key returns 401. Legacy URLs without `<hook-key>` return 410. Update the provider with the current URL from the AIVAX integration settings, using the existing `hookKey`; for Telegram, use `update` below. If the client has no key yet, reading its detail provisions one.
 
 Provider signatures are also verified:
 
 - Kapso: when `webhookSecretKey` is set, `X-Webhook-Signature` must be the lowercase hex HMAC-SHA256 of the raw body with that secret, or the request returns 401. Media downloads are accepted only from the Kapso API host.
 - Telegram: `POST /api/v1/intl/tg/<client-id>/update` registers the keyed URL with Telegram and sets `secret_token` to the hook key. On the keyed route, `X-Telegram-Bot-Api-Secret-Token` must match, or the request returns 401. Call it again after every hook-key rotation.
 
-After rotating a key, update the webhook URL in the provider (for Telegram, call `update`) before relying on the channel.
+Rotate only if the keyed URL or key has leaked, and only with explicit approval. Rotation invalidates the previous URL immediately; update the provider with the new URL (for Telegram, call `update`) before relying on the channel.
 
 ## Rate Limits
 

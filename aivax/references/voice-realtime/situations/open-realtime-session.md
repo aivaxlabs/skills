@@ -8,7 +8,7 @@ Open a session with the right model, voice, and instructions, and connect the tr
 
 ## Preconditions
 
-- A realtime model is available on the account. Verify with `aivax_list_models`.
+- The selected realtime model is listed in the current voice-session documentation. Verify with `aivax_search_context` (see Models in `SKILL.md`).
 - The account balance is sufficient.
 - The user has consented to the session and the audio capture.
 

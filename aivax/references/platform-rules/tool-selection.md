@@ -118,7 +118,10 @@ POST /api/v1/subscriptions/payment-methods/portal
 
 GET  /api/v1/notifications
 GET  /api/v1/notifications/unread/count
+POST /api/v1/notifications/read
 ```
+
+To mark only selected notifications as read, send their known IDs with `POST /api/v1/notifications/read`; listing marks all as read. See `references/notifications/` for the request and response fields.
 
 ## When To Use The MCP And When To Use Direct HTTP
 

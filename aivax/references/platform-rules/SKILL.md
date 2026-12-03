@@ -49,7 +49,7 @@ Public model names are `@provider/model-name`, lowercase. `provider` is the crea
 - An alias ends with a `:marker` and points to one model. `:latest` tracks the newest version of that family. `@model-router/` is reserved for cross-family routing aliases. A `:marker` on a non-alias name is a mode of that same model (currently `:pro`).
 - Reranker selectors `none`, `lexical`, `rrf`, and `smart` stay unprefixed. Do not rename embedding model names; that re-queues documents.
 - Public catalogs, MCP model listings, and chat-completion responses do not include upstream provider model IDs or provider base URLs. Route with `routingTag` or `tag`, not an upstream ID.
-- Names from before the 2026-11-01 review still resolve until 2026-12-01. After that date, send only the catalog name. Do not store a legacy name in a new gateway.
+- If an existing configuration uses a retired name, look up its replacement in the current catalog for that modality before updating it. Do not guess the replacement by changing the prefix.
 
 ## Application Authorization
 
@@ -79,7 +79,9 @@ Account registration verifies a Cloudflare Turnstile token, not a reCAPTCHA scor
 
 ## Validation Checklist
 
-A change is only "done" when all relevant items below are verified.
+A change is only "done" when all relevant items below are verified. Follow the resource-specific exceptions in [safe-mutations.md](./safe-mutations.md).
+
+When marking selected notifications as read, skip the by-ID and listing checks. Verify HTTP 200 and `data.count` from `POST /api/v1/notifications/read`. Do not call `GET /api/v1/notifications` before or after the POST; it marks all notifications as read.
 
 - The changed resource can be viewed by ID after the update.
 - Related listings reflect the change.

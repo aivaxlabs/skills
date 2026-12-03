@@ -36,7 +36,7 @@ The first client message must be a JSON `session.update` event containing a `ses
 
 ## Models
 
-Realtime models are tuned for low-latency two-way audio. Send the catalog `@provider/model` name in `session.update`, at the event level or inside `session`. Omitting it uses `@openai/gpt-realtime-2.1`. Unprefixed names from before the 2026-11-01 review still resolve until 2026-12-01. These names do not accept an inline `#routing` suffix. They differ in language coverage, voice quality, tool use support, and cost. Verify with `aivax_list_models` and `aivax_search_context`. Common axes:
+Realtime models are tuned for low-latency two-way audio. Use `aivax_search_context` to check the current voice-session documentation, then send a listed `@provider/model` name in `session.update`, at the event level or inside `session`. If the endpoint returns `model_not_found`, use the supported names in the error message. Omitting the model uses `@openai/gpt-realtime-2.1`. Realtime model names do not accept an inline `#routing` suffix. Common axes:
 
 - Voice quality vs. latency: higher quality usually means higher latency.
 - Multilingual support: pick a model that covers the user's language.
@@ -54,7 +54,7 @@ Realtime models are tuned for low-latency two-way audio. Send the catalog `@prov
 
 ## Cost Awareness
 
-Realtime voice is priced per token, by modality (text, audio, and image; input and output; cached input is priced separately). A long conversation can cost more than a chat equivalent. Set a cost cap with the user before opening a long session and verify model pricing with `aivax_list_models`.
+Realtime voice is priced per token, by modality (text, audio, and image; input and output; cached input is priced separately). A long conversation can cost more than a chat equivalent. Set a cost cap with the user before opening a long session and check the published realtime pricing.
 
 ## Validation
 
