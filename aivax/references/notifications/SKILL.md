@@ -24,13 +24,18 @@ Do not use this sub-skill to investigate spend behind an alert or to audit conve
 
 ## Endpoints
 
-- `GET /api/v1/notifications`: list notification summaries, newest first, then mark all account notifications as read. Each returned item contains `id`, `createdAt`, `type`, `subject`, `message`, and `readAt` (`readAt` is null when the item was unread at listing time).
+- `GET /api/v1/notifications`: list notification summaries, newest first, then mark all account notifications as read. Each returned item contains `id`, `createdAt`, `type`, `subject`, `message`, `tags`, and `readAt` (`readAt` is null when the item was unread at listing time).
+- `GET /api/v1/notifications/tags`: return every tag a notification can carry, in display order, as an array of strings. Use it to interpret `tags` instead of hard-coding the list.
 - `GET /api/v1/notifications/unread/count`: return the number of unread notifications in `data.count` without marking them as read.
 - `POST /api/v1/notifications/read`: send `{"ids":["019f66a9-4f81-7d41-add7-569eac61bb63"]}` with 1–100 notification UUID strings. Only matching unread notifications of the authenticated account are marked read. HTTP 200 returns the number newly marked in `data.count`, not the remaining unread total. Missing, empty, oversized, or invalid `ids` return 400.
 
 ## Notification Types
 
 The `type` field is a string and new types can appear; do not hard-code an exhaustive list. Types produced by the platform include `LowBalanceNotification`, `DeprecatedModelsNotification`, `FreeAccountInactivityNotification`, `WeeklyTestingSummary`, `SubscriptionRenewalFailureNotification`, `AdministrativeNotification`, `AgenticTestFailure` (a test reached its `notification_threshold` of consecutive failed runs), `AgenticTestRecovery` (a successful run after that streak, when `recovery_notification` is on), and `AgenticTestRepeatedFailures` (three consecutive failed runs, when the repeated test failures preference is on). Which preferences generate them (low balance, deprecated models, weekly testing summary, repeated test failures) are `parameters.notifications` settings, edited through `references/account/`.
+
+## Notification Tags
+
+The `tags` field is an array of strings, empty when the notification carries no tag. Values come from the tag catalog returned by `GET /api/v1/notifications/tags`, such as `Model discount`, `Pricing change`, `Breaking change`, `Legal document change`, `Deprecating service`, `Deprecating model`, `Offer`, and `Service invoice`. Treat the catalog as the source of truth: read it instead of hard-coding an exhaustive list, and do not infer a tag from `type`.
 
 ## Validation
 
