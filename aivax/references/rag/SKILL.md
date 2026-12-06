@@ -98,8 +98,26 @@ These rules describe the deprecated `/api/v1/query` and `/api/v1/answer`.
 - Text comparisons ignore case and accents. Metadata comparisons preserve value types: a number does not match a numeric string. Prefer an explicit offset or `Z` in date conditions. Consult [Document Filters](https://docs.aivax.net/docs/filters/document-filters) for operators, date syntax, and validation limits rather than guessing.
 - Invalid types, syntax, fields, operators, or filter-limit violations return `400`; parse errors identify the problem and, for arrays with multiple expressions, the failing item index. A filter evaluation timeout also returns `400`: make the conditions more selective rather than retrying unchanged. Metadata conditions use the indexed metadata rows when the collection has none pending; otherwise the same filter expression is evaluated from the document JSON. The filter syntax is unchanged, and the index rows are not a response field. No matching documents is a successful empty result, not an error, and skips query embedding and reranking.
 - Collections MCP search and the gateway `query` tool accept an optional filter string. Automatic gateway retrieval does not apply filters; do not invent a gateway-level filter setting.
-- Filters constrain matched documents, not authorization. With `includeReferences: true`, `referencedDocuments` are expanded separately without reapplying the filter. Keep it false when all returned content must satisfy the constraint.
+- Filters constrain matched documents, not authorization. In v1, `includeReferences: true` expands `referencedDocuments` separately without reapplying the filter; in v2, `include: ["references"]` likewise does not ensure expanded content matches the filter. Keep reference expansion off until an account-isolation fix is deployed to your environment: omit `references` from `include` in v2 and leave `includeReferences` false or omitted in v1. Even after the fix, leave expansion off when all returned content must satisfy the filter.
 - The document-browsing endpoint's query-string `filter` uses a different search syntax; do not copy RAG filter expressions into it. `/api/v2/query/browse` takes RAG filter expressions.
+
+## Retrieve Adjacent Chunks
+
+At ingestion, assign chunks of each source version a shared `reference` and unique numeric `metadata.chunk_index` positions within the collection. A numeric range represents adjacent positions only when the application assigns consecutive positions; do not assume existing positions are consecutive.
+
+After a semantic match, use its `collectionId`, `reference`, and `metadata.chunk_index` to browse the same collection with a bounded range. For example, for position 5:
+
+```text
+POST /api/v2/query/browse
+{
+  "collections": ["<collection-id>"],
+  "filter": "reference = \"manual-v2\" and metadata.chunk_index >= 4 and metadata.chunk_index <= 6"
+}
+```
+
+Replace the reference and bounds with the match's values and retain any required access constraints. Build the filter expression before serializing the request body as JSON: in a double-quoted filter literal, escape `\` as `\\` and `"` as `\"`; use `\n`, `\r`, `\t`, or `\uXXXX` for control characters. Then pass the resulting expression as the `filter` string to your JSON serializer.
+
+Follow `page.cursor` while `page.hasMore` is true, keeping the request body otherwise unchanged; sort the collected chunks by `metadata.chunk_index` in the client, since browse cannot sort by metadata. Check for gaps: boundaries, missing chunks, and chunks not yet indexed can leave a window incomplete. Reference expansion is not a bounded adjacency window and does not guarantee that expanded content satisfies the filter.
 
 ## Minimal Examples
 

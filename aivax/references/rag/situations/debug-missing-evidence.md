@@ -13,8 +13,8 @@ Determine whether the document is missing from the collection, not yet indexed, 
 
 ## Decision Tree
 
-1. Does the document exist in the collection? Browse the collection with a filter for the expected term: `GET /api/v1/collections/<id>/documents?filter=<term>`. If the document is not in the listing, it was never indexed or it was deleted. Add `?order_by=updated_at_desc` to surface the newest documents first.
-2. Is the document still queued or already indexed? Browse with `?state=queued` or `?state=indexed` and inspect the document state. Do not use `state=error`: the listing does not implement that filter. Wait for indexing before testing retrieval. Each item carries `createdAt`, `updatedAt`, `indexState`, and `approximateTokenCount`; use them to tell a stale or unindexed document from one that was never imported, and to spot empty or oversized texts.
+1. Does the document exist in the collection? If its ID is known, use `GET /api/v1/collections/<id>/documents/<document-id>` to inspect it and its indexing state. Otherwise, browse with a selective legacy filter such as `?filter=<term>`. In that filter, `-r` requires the full reference; `-n` and `-i` accept fragments of the name and ID, respectively. Plain text searches name and contents by substring and reference and tags by exact match; it does not search metadata. The legacy list is limited, whether filtered or not, so absence from it does not prove the document was never imported, indexed, or was deleted. Refine the filter and check import records or a collection export if needed. `order_by=updated_at_desc` can surface newer items but does not remove the limit.
+2. Is the document still queued or already indexed? Inspect the known document by ID, or browse with `?state=queued` or `?state=indexed`. The same list limits apply; an absent item does not establish its state. Do not use `state=error`: the listing does not implement that filter. Wait for indexing before testing retrieval. Returned items carry `createdAt`, `updatedAt`, `indexState`, and `approximateTokenCount`, which help identify stale, unindexed, empty, or oversized texts.
 3. Does the exact `filter` exclude it? Check the document's tags, metadata types, name, and dates against the expression. Compare `/api/v2/query/browse` with the same filter against semantic retrieval using the same filter before changing ranking settings.
 4. Is the collection attached to the gateway? View the gateway and check `parameters.knowledgeCollections`. If the collection is not in the list, attach it.
 5. Is the min score too high? Lower it. A high min score rejects documents that would otherwise be returned.
@@ -27,7 +27,7 @@ Determine whether the document is missing from the collection, not yet indexed, 
 
 1. Browse the collection to confirm the document is indexed and the metadata is correct.
 2. Run a direct semantic search (`POST /api/v2/query`) with the same terms and filter, and a low min score to surface candidates. Confirm whether the original path actually applied a filter; automatic gateway retrieval does not.
-3. Compare the candidates with the expected document. If it is absent from a filter-only lookup, check indexing and filter eligibility first; if it passes that lookup but semantic retrieval misses it, investigate the terms, chunking, cutoff, and ranking.
+3. Compare the candidates with the expected document. For a filter-only v2 browse, follow all cursor pages before concluding the indexed document is absent from the filtered results; then check indexing and filter eligibility. If it passes that lookup but semantic retrieval misses it, investigate the terms, chunking, cutoff, and ranking.
 4. If the document is in the candidates but the gateway does not return it, check the gateway RAG settings and the query strategy.
 5. If the document is in the gateway results but the answer ignores it, the issue is generation. Load `situations/debug-bad-answer.md`.
 
