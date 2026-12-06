@@ -16,9 +16,9 @@ This sub-skill owns the account-level resources on AIVAX. The agent uses these r
 
 ## Key Types
 
-AIVAX has two key families because browser-facing and server-side use cases have different risk profiles.
+AIVAX has different credential types for browser-facing, server-side, and delegated use cases.
 
-- **Private key** (`sk-aiv-acc`): server-side integrations and administrative API calls. Authenticated account APIs and OpenAI-compatible inference.
+- **Private key** (`sk-aiv-acc`): server-side integrations and OpenAI-compatible inference. It lacks `ManagementKeys` and cannot manage or list API keys.
 - **Public key** (`pk-aiv-`): restricted client-side calls. It carries only the `InferenceText`, `InferenceGenerations`, and `RagRead` permissions (RAG query, RAG answer, `/api/v1/generations/*` tools such as speech, image generation, descriptions, and instruction refinement, and chat completions with stripped tool surfaces).
 - **Application key** (`sk-aiv-apk`): a third-party OAuth grant. It has `AccountIdentity` plus the permissions the account holder approved. It is not a private or public key. See `references/platform-rules/`.
 
@@ -26,7 +26,10 @@ When the agent writes a server-side integration, use a private key. When the age
 
 ## Endpoints
 
-- `GET /api/v1/accounts/api-key`: list masked keys and the current account `salt`.
+- `GET /api/v1/accounts/api-key`: list masked private and public keys, their `id`, and the current account `salt`; requires `ManagementKeys`. Add `?includeUsage=true` to return `data.usageByKey`, which also requires `ManagementAnalytics`. A console session has these permissions; ordinary private, public, and OAuth application keys cannot call this route. OAuth cannot grant `ManagementKeys`. If a suitable session is unavailable, direct the account holder to **My account → API Keys** in the console; do not request their session token.
+  - `usageByKey` maps each listed key ID to billable USD attributed to that key: `last24Hours` is the rolling preceding 24 hours and `currentMonth` is the calendar month from midnight on its first day in the billing time zone. A listed key with no attributed billable usage has zero totals. The default response omits `usageByKey`.
+  - Attribution may be incomplete, and unlisted, revoked, or application keys are not represented. Do not reconcile summed key amounts with account-wide spend or treat a missing map as zero.
+  - Both response variants include the sensitive account `salt`: never log or print the raw response or disclose the salt. Extract only the fields needed.
 - `POST /api/v1/accounts/api-key`: create a key with a label, expiration, and type.
 - `DELETE /api/v1/accounts/api-key/<key-id>`: delete a key, including an OAuth application key.
 - `GET /api/v1/accounts/applications`: list OAuth application keys (`id`, `name`, `permissions`, `createdAt`, `expiresAt`, `usedAt`). Revoke one with the delete-key route after explicit approval.

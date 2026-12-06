@@ -15,7 +15,7 @@ Keep credentials fresh, scoped, and auditable, without disrupting running servic
 ## Decision Tree
 
 1. What is the key's intended use?
-   - Server-side, administrative: private key (`sk-aiv-acc`).
+   - Server-side integrations: private key (`sk-aiv-acc`); it cannot manage or list keys, which requires `ManagementKeys`.
    - Browser or widget, public routes: public key (`pk-aiv-`).
 2. What is the lifetime? A negative duration means the key never expires. A positive duration sets the expiration.
 3. What is the label? A short, descriptive label that names the application or the user. Useful for rotation and audit.
