@@ -38,7 +38,7 @@ Rerankers differ in language coverage, context window, document limits, latency,
 - **Cohere Rerank** (`@cohere/rerank-5-pro`, `@cohere/rerank-5-fast`, `@cohere/rerank-4-pro`, `@cohere/rerank-4-fast`, `@cohere/rerank-3.5`): search-unit pricing, large document support.
 - **Voyage AI Rerank** (`@voyageai/rerank-3`, `@voyageai/rerank-3-lite`): multilingual, long-context, token-based pricing; the `lite` variant is the cheaper, faster one.
 - Names come from the live catalog; if a name is rejected as unknown, re-read the catalog instead of guessing.
-- **NVIDIA Nemotron** (`@nvidia/llama-nemotron-rerank-vl-1b-v2`): vision-language reranker, useful when the candidates include images. `@nvidia/nemotron-3.5-rerank-8b` is the text relevance variant.
+- **NVIDIA Nemotron** (`@nvidia/llama-nemotron-rerank-vl-1b-v2`): available for text relevance scoring in AIVAX. The standalone endpoint accepts document strings, not image inputs. `@nvidia/nemotron-3.5-rerank-8b` is another text relevance option.
 - **Lexical**: word-aware reranking without a usage charge; the reranking request quota still applies. Useful when the candidates are already high-quality.
 - **RRF**: rank fusion for vector and lexical ranks. RAG only.
 
