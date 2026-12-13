@@ -43,12 +43,12 @@ Use `aivax_search_context` before changing uncertain workflow schemas, import fi
 Define these before creating a workflow:
 
 - **Goal:** the same operation every item should perform.
-- **Input unit:** one JSON object, text line, plain-text file, ZIP entry, or text payload per item.
+- **Input unit:** one JSON object, text line, plain-text file, ZIP entry, text payload, or conversation per item. For a conversation, prefix a JSON array of chat messages with the case-sensitive `~[chatconversation,`; the workflow instruction is appended as a user message after the conversation. In `lines` mode, keep the entire item on one line.
 - **Output contract:** JSON Schema for successful outputs.
 - **Model or gateway:** `modelName` accepts an integrated model name or an AI gateway reference. A model name alone always routes to the cheapest available provider, ignoring the default routing preference; use a gateway when the workflow needs another routing preset, provider list, or fixed instructions. Check the model and provider in `aivax_list_models` before a large run.
 - **Validation:** optional criteria for output correctness and confidence.
 - **Tools:** only the tools required for every item.
-- **Failure policy:** `errorStopThreshold` (1 to 100) and `maxRetries` (0 to 10). Values outside these ranges, or a missing `instruction`, `modelName`, or `resultSchema`, are rejected with `400`.
+- **Failure policy:** `errorStopThreshold` (1 to 100) and `maxRetries` (0 to 10). The API caps values above 100 and 10, respectively; values below the minimum, or a missing `instruction`, `modelName`, or `resultSchema`, are rejected with `400`.
 - **Cost expectation:** item count, expected tokens, model price, validation overhead, and a pilot budget.
 
 Use stable record identifiers in input JSONL so exported outputs can be joined back to the source system.
