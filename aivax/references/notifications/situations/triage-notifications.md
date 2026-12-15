@@ -23,7 +23,7 @@ GET /api/v1/notifications/unread/count   (when count is needed; no side effect)
 GET /api/v1/notifications                (only when contents are needed and marking all as read is acceptable; newest first)
 ```
 
-Each listed item carries `id`, `createdAt`, `type`, `subject`, `message`, and `readAt` (`readAt` is null when the item was unread at listing time).
+Each listed item carries `id`, `createdAt`, `type`, `subject`, `message`, `tags`, and `readAt` (`readAt` is null when the item was unread at listing time).
 
 ## Validation
 
