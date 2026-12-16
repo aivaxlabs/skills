@@ -45,7 +45,7 @@ Transcribe-then-reason:
 ## Validation
 
 - The model references the audio in its response.
-- The `usage` block includes audio tokens (direct) or transcription tokens (transcribe-then-reason).
+- For direct audio, check `usage.prompt_tokens_details.audio_tokens`. For separate transcription, check `cost` and `process_time` in the transcription result's `usage` block, not a transcription token count.
 - The trace ID is preserved.
 - The transcript (when used) is faithful to the audio. Sample a few segments.
 
