@@ -30,7 +30,7 @@ Do not use this sub-skill for:
 
 `POST /api/v1/generations/images`.
 
-The request accepts only:
+Image generation fields include:
 
 - `input` (required): a non-empty prompt string or a non-empty array of prompt strings.
 - `count` (optional): an integer from 1 to 4; defaults to one image per prompt.
@@ -39,6 +39,7 @@ The request accepts only:
 - `size` (optional): `"1024x1024"` or `{ "width": 1024, "height": 1024 }`, each side 64–4096 px; defaults to 1080x1920. The model may adjust it to dimensions it supports.
 - `format` (optional): `png`, `jpeg`, or `webp`; when omitted, the image is returned in the format the model produced.
 - `quality` (optional): integer 1–100 for `jpeg`/`webp` encoding; ignored for `png`. When a conversion happens and `quality` is omitted, encoding uses 90.
+- `async` (optional): queue the generation instead of waiting for the result. The initial response is HTTP 202 with a generation ID, not images; see `references/resilience/situations/async-generation.md` for eligibility and result retrieval.
 
 ```json
 {
@@ -52,7 +53,7 @@ The request accepts only:
 }
 ```
 
-The response groups generated images by input prompt. `images` lists delivered URLs; `outputs` has one entry per requested image with `url`, `cost` and `error` (failed images have a `null` URL and zero cost); `cost` is the group total:
+The synchronous response, or the stored response after an asynchronous generation runs, groups generated images by input prompt. `images` lists delivered URLs; `outputs` has one entry per requested image with `url`, `cost` and `error` (failed images have a `null` URL and zero cost); `cost` is the group total:
 
 ```json
 {
@@ -93,7 +94,7 @@ Treat each returned image URL as endpoint output. Download or persist it only wh
 
 ## Validation
 
-- `data` contains one `{input, images, outputs, cost}` group for each supplied prompt.
+- In the generation result, `data` contains one `{input, images, outputs, cost}` group for each supplied prompt.
 - Each `images` value is an array of delivered image URLs; check `outputs[].error` for images that failed.
 - The generated images match their corresponding prompts.
 

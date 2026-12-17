@@ -38,7 +38,7 @@ Search request:
 }
 ```
 
-- `query` is required. `topn` defaults to 10 when omitted. `country`, `language`, and `includeDomains` are optional filters.
+- `query` is required. `topn` defaults to 10 when omitted. `country`, `language`, and `includeDomains` are optional filters. Use `country` and `language` to target results, not as strict restrictions: they may not be applied on every search.
 
 Fetch request (text-only):
 
@@ -87,7 +87,7 @@ Fetch request with structured extraction:
 
 ## Validation
 
-- For search, confirm `results` covers the query before using any item; an empty result set is a valid answer, not a retry trigger.
+- For search, confirm `results` covers the query before using any item; an empty result set is a valid answer, not a retry trigger. If locale matters, open the returned sources and verify their language and geographic relevance before relying on them.
 - For fetch, confirm each expected `index` is present (or, with `returnErrors: false`, account for omitted failures) before acting on the batch.
 - With `responseSchema`, validate `extractedObject` against the schema; a conversion failure arrives as an `error` item, not partial JSON.
 - The trace ID is preserved.
@@ -96,7 +96,7 @@ Fetch request with structured extraction:
 
 - Each fetch item has a maximum content size, applied to fetched URL content and decoded data-URI bytes alike. Do not rely on a remembered number (the endpoint's own description text can lag behind the enforced size); the error message states the enforced limit. Oversize items fail with an error entry (or omission when `returnErrors` is false). See Plans and Limits for plan-level constraints.
 - Large scanned documents are converted page by page and can take minutes: keep batches small, set a generous client timeout, and retry only the failed `index` entries rather than the whole batch.
-- Search: `topn` must be between 1 and 25; `country` must be a two-letter ISO 3166-1 code; `language` must be a valid language code such as `pt` or `pt-BR`; `includeDomains` cannot contain empty values.
+- Search: see [Web search limits](https://docs.aivax.net/docs/pricing/plans-and-limits.html#web-search) for the accepted `topn` range. `country` must be a two-letter ISO 3166-1 code; `language` must be a valid language code such as `pt` or `pt-BR`; `includeDomains` cannot contain empty values.
 - Fetch: `contents` must contain at least one item; each item must be non-empty.
 - Rate limits apply per account (429 on excess); search carries an additional web-search-specific limit.
 

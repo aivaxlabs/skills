@@ -60,7 +60,7 @@ Both modes use metered inference for the tested gateway, simulated user, and jud
 | `judge_start_turn` | integer | `1` | At least 1 and less than `max_turns`. |
 | `loss_threshold` | number | `0.2` | 0.01–0.99; below `base_threshold`. |
 | `base_threshold` | number | `0.9` | 0.01–0.99; more than 0.1 above `loss_threshold`. |
-| `profile` | string | `medium` | `low`, `medium`, or `high`; selects internal simulator and judge profiles, not a custom judge model. |
+| `profile` | string | `medium` | `low`, `medium`, `high`, or `fast`; selects the simulator and judge profile, not a custom judge model. `fast` is opt-in and text-only: its simulated user matches `low`, while the `@langchain/raven-1` judge places a numeric summary of `goal_reached`, `trajectory`, and `irrecoverable` in `reasoning` instead of a free-form explanation. It keeps the same score and outcome contract; use another profile when non-text content must be interpreted. |
 | `user_sampling.top_k` | number | `0.4` | 0–2. |
 | `user_sampling.max_decay` | number | `0.02` | 0–1. |
 | `metadata` | object | `{}` | Forwarded to gateway inference; use string values for compatibility with execution. |

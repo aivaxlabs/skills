@@ -107,10 +107,12 @@ Recent catalog additions to confirm with `aivax_list_models` before use: `@z-ai/
 
 Decide explicitly:
 
-- **Direct call** to a hosted or BYOK model: use when the configuration is not reused, the prompt is one-off, or the agent is exploring. `model` is a model name from `aivax_list_models` or a provider slug.
-- **AI gateway**: use when the configuration (model, instructions, RAG, tools, skills, moderation) is reused across many calls or multiple users. The gateway UUID or slug goes into `model`. The gateway owns everything else.
+- **Direct call** to an integrated model: use when the configuration is not reused, the prompt is one-off, or the agent is exploring. `model` is an integrated model name from `aivax_list_models`.
+- **AI gateway**: required for BYOK and useful when the configuration (model, instructions, RAG, tools, skills, moderation) is reused across many calls or multiple users. The gateway UUID or gateway slug goes into `model`, not the BYOK provider's model name. The gateway supplies the reusable configuration, subject to supported request-level overrides.
 
-When the user already maintains a gateway, the gateway is almost always the right choice. Direct calls are for prototyping or for cases the gateway cannot express.
+When the user already maintains a gateway, the gateway is almost always the right choice. Direct integrated-model calls are for prototyping or for cases the gateway cannot express. Public API keys must use the gateway's full UUID.
+
+For Chat Completions, `knowledge` searches collections with either an integrated model or a gateway. Any `knowledge` object requires a private API key with `RagRead`, even with `collections: []`. The `collections` array is required; its IDs are added to the gateway's collections without duplicates, and `[]` leaves the collection set unchanged. Omitted top-level knowledge settings inherit gateway values; supplying `query_strategy_options` replaces that options object rather than merging its fields.
 
 ## Modality
 

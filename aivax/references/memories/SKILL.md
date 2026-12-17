@@ -48,8 +48,9 @@ GET    /api/v1/collections/<id>/documents/<memory-id>
 DELETE /api/v1/collections/<id>/documents/<memory-id>
 ```
 
-- A filter-only `/query` returns the user's memories newest first. Filter text comparisons ignore case and accents; confirm `metadata.external_user_id` in each result before acting.
-- There is no bulk delete: list the user's memories, then delete them one by one.
+- A filter-only `/query` returns matching indexed memories newest first. Filter text comparisons ignore case and accents; confirm `metadata.external_user_id` in each result before acting.
+- The v1 filtered document listing returns at most 300 matches. V2 browse is paginated and returns only indexed documents; follow its cursor for all matching indexed results. Queued or otherwise unindexed memories can be missing from browse.
+- There is no bulk delete: identify the user's memories, then delete them one by one. Neither listing establishes a complete inventory for auditing or deletion: do not claim that all memories were found or deleted based on these listings alone.
 - Names starting with `@` are reserved: creating or renaming a collection to one returns 403, and editing or generating context for an existing one returns 403. Document upsert and import are not blocked on `@memories`, but avoid hand-writing memories: a document without the metadata above is never returned by `memory_search`.
 - The code does not block deleting or resetting `@memories` itself, which would erase every user's memories in the account. Treat it as a destructive action and never do it unprompted.
 
@@ -62,7 +63,7 @@ DELETE /api/v1/collections/<id>/documents/<memory-id>
 ## Validation
 
 - Before deleting, confirm each target belongs to the expected external user.
-- After deleting, confirm the memory no longer appears in a fresh filtered query or browse.
+- After deleting, verify each known memory ID directly; absence from a filtered query or browse alone does not prove deletion or completeness.
 - After enabling memory, confirm the request carries a user ID and that a saved memory is found by `memory_search` once indexed.
 - The trace ID is preserved.
 

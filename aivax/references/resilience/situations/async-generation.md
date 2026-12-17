@@ -4,7 +4,7 @@ Use when a generation should run in the background instead of holding the connec
 
 ## Objective
 
-Queue the call, retrieve its result without running it twice, and clean up failed or abandoned generations.
+Queue the call, retrieve its stored result without resubmitting the request, and clean up failed or abandoned generations.
 
 ## Preconditions
 
@@ -54,7 +54,8 @@ GET /api/v1/async-generations/<id>/response
 
 - Statuses: `pending`, `processing`, `retrying`, `done`, `cancelled`. Compare them case-insensitively. `done` means finished, not successful: check `responseStatusCode`.
 - The run replays the stored body with the key that queued it. Keep that key alive until the generation finishes; otherwise the stored result is `401` and is not retried.
-- Retryable failures (`402`, `429`, `5xx`, an unavailable service) are retried automatically a few times with growing delays, then stored as `done` with the failing status. Other failures, such as a `400`, a timeout (`408`), or a response too large to store (`507`), are stored at once.
+- Retryable failures (including `402`, `429`, `5xx`, and service unavailability) are retried automatically a few times with growing delays. Each retry replays the original request from the beginning, rather than resuming the previous attempt. If retries are exhausted, the item is stored as `done` with the last failing status. Other failures, such as a `400`, a timeout (`408`), or a response too large to store (`507`), are stored at once.
+- A tool can change external state before a later step fails. A retry can repeat that effect even without a service restart; async generation does not guarantee exactly-once execution. Make side-effecting tools idempotent: deduplicate in the tool or downstream service using a stable key per logical operation across attempts. If an effect cannot safely be repeated, keep it out of the queued request.
 - A request that names an integrated model without a routing preset or `#` suffix is routed with `Cheapest` instead of `Balanced`, so special providers become eligible when the account allows them. A saved gateway with an explicit routing option keeps it. Send `routing_options.preset` when the preset matters.
 - After a final result, the webhook is one `POST` with `{ "id", "status": "done" }`. It is not sent for cancelled generations, carries no result, and is not retried: fetch `GET <id>/response`. When the account has a hook key, it sends `X-Request-Nonce`; validate it (see `references/account/`).
 - Request and response bodies are stored until purged, regardless of the conversation-logging setting. Do not queue payloads the account must not retain, and copy results you need to keep.
@@ -68,14 +69,14 @@ GET /api/v1/async-generations/<id>/response
 ## Validation
 
 - The queue call returned `202`, and the `id` and tags are recorded.
-- The final generation is `done` with `responseStatusCode` below `400`, and `GET <id>/response` matches the route's normal contract.
+- The final generation is `done`, `responseStatusCode` is a success status expected for the original route, and `GET <id>/response` matches that route's normal contract. Do not treat all statuses below `400` as success: a retryable `307` can be stored after retries are exhausted.
 - The report names the `id`, final status, and `responseCost`.
 
 ## Failure Modes
 
-- The `202` was lost: list by your tag before re-sending, because every queued call runs and bills on its own. Give each logical operation a stable tag.
+- The `202` was lost: list by your tag before re-sending, because every queued call runs and bills on its own. Give each logical operation a stable tag for lookup; tags do not deduplicate submissions or tool effects.
 - Queueing returns `429`: the account queued too many generations in the window. Wait, or move the work to batch. See `situations/rate-limit-429.md`.
 - A generation stays `retrying` or ends `done` with `402`: check the balance before cancelling or re-queueing. See `references/account/`.
 - Nothing runs and no error appears: confirm `asyncGenerationsEnabled` and that the queuing key still exists.
-- A service restart re-queues a generation that was running, so an attempt can run twice. Do not queue calls with side effects that must happen once.
+- A service restart can also re-queue a running generation and replay the original request.
 - Repeated `5xx`: load `situations/transient-failure.md`; do not re-queue in a loop.
