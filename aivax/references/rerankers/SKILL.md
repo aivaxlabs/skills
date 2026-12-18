@@ -1,6 +1,6 @@
 ---
 name: aivax-rerankers
-description: Choose and apply a reranker to improve the order of retrieved candidate documents on AIVAX — Reflex, Cohere, Qwen, Jina, NVIDIA, or lexical. Load when the agent has a set of candidate documents that need to be re-ordered for a query, with or without a managed AIVAX collection.
+description: Choose and apply a reranker to improve the order of retrieved candidate documents on AIVAX — Reflex, Cohere, Qwen, Jina, NVIDIA, Amazon, or lexical. Load when the agent has a set of candidate documents that need to be re-ordered for a query, with or without a managed AIVAX collection.
 ---
 
 # Rerankers
@@ -36,9 +36,10 @@ Rerankers differ in language coverage, context window, document limits, latency,
 - **Qwen 3 Reranker** (`@qwen/qwen3-reranker-0.6b`, `4b`, `8b`): three sizes for different quality/latency trade-offs.
 - **Jina Reranker** (`@jina/reranker-v3`, `@jina/reranker-v3.5`): useful for long documents; check the live catalog's context limit.
 - **Cohere Rerank** (`@cohere/rerank-5-pro`, `@cohere/rerank-5-fast`, `@cohere/rerank-4-pro`, `@cohere/rerank-4-fast`, `@cohere/rerank-3.5`): search-unit pricing, large document support.
+- **Amazon Rerank** (`@amazon/rerank-v1`): text reranker with a 512-token context that splits documents into chunks; search-unit pricing.
 - **Voyage AI Rerank** (`@voyageai/rerank-3`, `@voyageai/rerank-3-lite`): multilingual, long-context, token-based pricing; the `lite` variant is the cheaper, faster one.
-- Names come from the live catalog; if a name is rejected as unknown, re-read the catalog instead of guessing.
 - **NVIDIA Nemotron** (`@nvidia/llama-nemotron-rerank-vl-1b-v2`): available for text relevance scoring in AIVAX. The standalone endpoint accepts document strings, not image inputs. `@nvidia/nemotron-3.5-rerank-8b` is another text relevance option.
+- Names come from the live catalog; if a name is rejected as unknown, re-read the catalog instead of guessing.
 - **Lexical**: word-aware reranking without a usage charge; the reranking request quota still applies. Useful when the candidates are already high-quality.
 - **RRF**: rank fusion for vector and lexical ranks. RAG only.
 

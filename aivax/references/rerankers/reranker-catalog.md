@@ -21,6 +21,7 @@ Use `GET /api/v1/information/rerankers-models.json` to inspect current names, `a
 | Very long documents | Jina (`@jina/reranker-v3`, `@jina/reranker-v3.5`) | Check the current context limit. |
 | Multilingual retrieval | Qwen or `@voyageai/rerank-3` | Verify language coverage in the live catalog. |
 | Multilingual, low cost | `@voyageai/rerank-3-lite` | Token-priced; smaller than `rerank-3`. |
+| Short-text relevance | `@amazon/rerank-v1` | 512-token context processed in chunks; search-unit pricing. |
 | Text relevance | `@nvidia/llama-nemotron-rerank-vl-1b-v2` | AIVAX uses this model for text; image candidates are not supported. |
 | High-quality text relevance | `@nvidia/nemotron-3.5-rerank-8b` | Token-priced; check the current context limit. |
 | High-volume, low-cost | `lexical` | No usage charge; reranking request quota still applies. |
