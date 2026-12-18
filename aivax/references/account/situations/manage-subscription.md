@@ -39,7 +39,7 @@ Success responses use the standard `{ message, data }` envelope.
 - Plan-change and portal calls are rate-limited; on `429`, load `references/resilience/situations/rate-limit-429.md` and do not loop.
 - Subscription and `ManualBill` invoices do not add prepaid balance; only `CreditAddition` invoices do. A subscription is separate from balance and from service allowances.
 - Do not echo card details, payment links, or receipt links in final reports; give the invoice ID and state.
-- Unpaid renewals are retried during a grace period and then the account returns to `Free`. A `SubscriptionRenewalFailureNotification` warns before that; see `references/notifications/`.
+- After a renewal payment attempt fails, subscription quotas are paused until payment is confirmed or the plan changes. Subscription-model requests are blocked; eligible OCR, RAG embeddings, and Reflex reranking are billed at normal rates in the meantime. Unpaid renewals are retried during a grace period and then the account returns to `Free`. A `SubscriptionRenewalFailureNotification` warns before that; see `references/notifications/`.
 
 ## Validation
 

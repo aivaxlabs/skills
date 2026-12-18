@@ -110,7 +110,7 @@ Balance, usage, and plan drive the cost of every operation. Inspect them before 
 
 - A key is compromised: load `situations/create-and-rotate-keys.md` and rotate immediately.
 - A secret leaked in a log or final response: load `situations/secret-hygiene.md` and rotate the affected credentials.
-- Balance is low: load `references/cost-monitoring/situations/optimize-spend.md`. Prepaid credit top-ups and payment-provider details are not part of the documented agent API surface: send the user to the account console, and see Pricing for amounts and fees. Paid subscription plans are exempt from the AIVAX service fee on top-ups; payment-processor fees can still apply, and only the chosen amount is credited. Never create payment invoices on the user's behalf.
+- Balance is low: load `references/cost-monitoring/situations/optimize-spend.md` and send the user to the account console for a top-up. The payments API can quote card or, when enabled, cryptocurrency top-ups; a crypto checkout has variable fees and may cost more than its quote. Only the chosen top-up amount is credited. Never create payment invoices on the user's behalf.
 - A subscription renewal failed or an invoice is open: load `situations/manage-subscription.md`.
 - The salt must be rolled: load `situations/create-and-rotate-keys.md` (the salt section) and confirm approval.
 - The request fails with 429 or a transient error: load `references/resilience/` and classify before retrying.
