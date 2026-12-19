@@ -28,10 +28,10 @@ The SSE stream emits events with `data:` prefixes. In normal streaming, parse ea
 - `choices[i].delta.content`: append to the assistant text buffer.
 - `choices[i].delta.reasoning`: reasoning models emit reasoning in this field, usually before the answer text, but reasoning, tool events, and content of one assistant turn can interleave. Keep a separate reasoning buffer and start the content buffer at the first `delta.content`; do not treat a stretch of reasoning-only chunks as a stall.
 - `choices[i].delta.tool_calls`: append to a tool-call buffer. The first event may have only `id`; later events add `function.name` and `function.arguments`.
-- `choices[i].finish_reason`: capture the last non-null value (`stop`, `tool_calls`, `length`, `content_filter`, or `error`).
+- `choices[i].finish_reason`: capture the last non-null value (`stop`, `tool_calls`, `length`, `content_filter`, or `error`). In the final chunk, AIVAX reports the provider's reason when supplied, including `length` and `content_filter`; otherwise it reports `tool_calls` when a client-side tool was called and `stop` when not.
 - The last successful chunk before `[DONE]` has an empty `delta` and carries the `usage` block when the server reports it. `[DONE]` itself has no JSON payload.
 
-Check every chunk for an `error` object or `finish_reason: "error"` and treat the request as failed even if `[DONE]` follows. Discard any text already received or mark it as incomplete; `[DONE]` alone does not establish success.
+Check every chunk for an `error` object or `finish_reason: "error"` and treat the request as failed even if `[DONE]` follows. Discard any text already received or mark it as incomplete; `[DONE]` alone does not establish success. If the stream stops after you receive part of the answer, the answer is incomplete: do not use it as a final result.
 
 With `json_only: true`, the complete raw JSON is sent in a single SSE event followed by `[DONE]`; it is not a chat-completion chunk. Parse that event as the result rather than reading `choices`.
 

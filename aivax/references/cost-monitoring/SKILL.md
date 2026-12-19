@@ -41,7 +41,7 @@ Cost monitoring works through account usage data and resource attribution:
 
 ## Plan Pricing
 
-Consult [Pricing](https://docs.aivax.net/docs/pricing) and [Plans and limits](https://docs.aivax.net/docs/limits) for plan adjustments. Included service items consume their own allowance rather than balance and do not appear as zero-cost billing entries. Uncovered items are charged at applicable account and plan rates; compare billed usage with the separate subscription consumption indicators.
+Consult [Pricing](https://docs.aivax.net/docs/pricing) and [Plans and limits](https://docs.aivax.net/docs/limits) for plan adjustments. Included service items consume their own allowance rather than balance and do not appear as zero-cost billing entries. Uncovered items are charged at the applicable account rate; no plan-based addition applies to usage charges. Compare billed usage with the separate subscription consumption indicators.
 
 Keep four things separate: prepaid balance (credit top-ups), the subscription fee (a plan invoice, not balance), service allowances, and rate limits. A subscription charge appears in `invoices` of the usage response with type `SubscriptionPayment` or `SubscriptionRenewal`; it does not reduce `balance` and is not a usage spike. Only `CreditAddition` invoices add balance. Top-ups and payment methods are handled in the account console; for subscription state and invoices load `references/account/situations/manage-subscription.md`.
 

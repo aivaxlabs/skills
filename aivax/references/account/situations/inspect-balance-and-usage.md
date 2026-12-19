@@ -18,6 +18,7 @@ Know the account's current capacity and recent consumption before any operation 
 3. Is the period beyond the endpoint's accepted window? Split it into smaller windows; oversized periods are rejected.
 4. Are the resource IDs in the response meaningful? Map them back to gateways, collections, chat clients, sessions, batch workflows, or API keys. The agent has those resources; map them. For attributed billed usage by listed API key over the last 24 hours or current month, use the opt-in key listing described in `references/account/`; check its permissions and protect the returned salt.
 5. Is the storage usage approaching the plan limit? Plan limits control storage. Confirm with the user before deleting or resetting.
+6. Did the user ask what a credit top-up will cost? To preview fees, taxes and the total for an amount, call `GET /api/v1/payments?amount=<usd>`; add `&provider=nowpayments` to also see the crypto minimum amount. The quoted total excludes variable checkout fees, so a crypto checkout can cost more. Creating the invoice is a separate step that needs explicit user approval; load `situations/manage-subscription.md`.
 
 ## Construction
 
