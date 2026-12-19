@@ -60,7 +60,7 @@ for event in stream:
 
 ## Validation
 
-- The accumulated text is non-empty and matches the expected length.
+- For a final text response, validate the accumulated content against the task. For a tool-call response, validate the tool calls and do not require assistant text.
 - Every tool call has a non-empty `function.name` and a parseable `function.arguments` (JSON).
 - The `usage` block has `prompt_tokens`, `completion_tokens`, and `total_tokens` (or a normalized equivalent). On Chat Completions, `prompt_tokens` counts the full input, including `prompt_tokens_details.cached_tokens`.
 - Providers report usage once at the end, cumulatively on every chunk, or split across chunks; the server normalizes this, so the final `usage` block is the request total. In a consumer, keep the latest `usage` object seen rather than summing per-chunk `usage` values: providers that report cumulatively would be double counted by a sum.

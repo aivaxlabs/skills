@@ -5,9 +5,9 @@ Use when the useful knowledge sits inside a source file (PDF report, manual, pol
 ## Steps
 
 1. Confirm the collection and that exact wording, deterministic boundaries, stable names, or application-controlled metadata are not required; prefer direct document upsert or JSONL import when they are.
-2. Upload the file through the collection's Import from files flow: `media/chunk` then `media/complete`.
-3. Track the media-processing job under Batch, with states `queued`, `processing`, `completed`, `failed`, or `cancelled`.
-4. Optionally steer which facts matter with the processing context; it cannot add facts absent from the source.
+2. Optionally prepare processing context that identifies which facts matter; it cannot add facts absent from the source.
+3. Upload the file through the collection's Import from files flow and supply that context when completing the upload (`media/chunk` then `media/complete`).
+4. Track the media-processing job under Batch, with states `queued`, `processing`, `completed`, `failed`, or `cancelled`.
 5. After completion, review the generated documents (wording, coverage, sensitive data).
 6. Wait for indexing before testing search.
 

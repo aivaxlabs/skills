@@ -96,7 +96,7 @@ Balance, usage, and plan drive the cost of every operation. Inspect them before 
 - The key list reflects the new key.
 - The new key works end-to-end before the old key is deleted.
 - The balance and usage views are accessible.
-- After a plan change, `GET /api/v1/subscriptions` and `GET /api/v1/information/balance` show the expected `plan`.
+- After an immediate plan change, verify the current plan in the subscription and balance responses. For a scheduled downgrade or cancellation, verify the pending change in the subscription response while the current plan remains active.
 - After a `PUT /api/v1/accounts`, a test call confirms the intended behavior (for example, a zero data retention restriction).
 - The salt roll is reflected in the next hook validation.
 

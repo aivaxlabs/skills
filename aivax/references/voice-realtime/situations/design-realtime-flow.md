@@ -17,9 +17,9 @@ Produce a session that feels natural to the user, that handles interruptions and
 1. What is the turn-taking model? Push-to-talk is the simplest. Open-mic with voice-activity-detection is more natural but harder to implement well.
 2. Does the session need tool use? Pass the tool definitions when opening the session. The model will call them as needed.
 3. Does the session need interruptions? Most realtime models support them. Implement the interruption event and the model will stop speaking.
-4. How long should the session last? Set a max duration and a max cost. Close the session when either is reached.
+4. How long should the session last? Agree on a maximum duration and an estimated spending budget with the user before the session starts. Enforce the duration in the client and, if reliable live usage and pricing are available, close the session before the estimated budget is exhausted. Leave a margin: final charges may exceed the estimate.
 5. How should the session end? On a user-initiated close, on a model-initiated close, or on a timeout.
-6. What is the post-session flow? Transcribe the session, store the transcript, charge the user, log the conversation.
+6. What is the post-session flow? Decide whether the application needs a transcript or logs, their retention policy, and any required user consent. Handle end-user billing only if explicitly required by the application.
 
 ## Turn-Taking
 
@@ -29,9 +29,9 @@ Produce a session that feels natural to the user, that handles interruptions and
 
 ## Tool Use Inside Voice
 
-- Define the tools when opening the session. The model will call them as needed.
+- Define client-side tools when opening the session. The model will call them as needed.
 - The tool result is fed back to the model as text or audio. Text is faster and cheaper.
-- Tool calls that have external side effects (sending email, publishing a page, deleting a resource) require explicit user approval. Confirm before dispatching.
+- Client-side tool calls that have external side effects (sending email, publishing a page, deleting a resource) require explicit user approval. Confirm before dispatching. Gateway internal functions are executed server-side and their events may not be visible to the client; do not rely on client-side confirmation for them. Configure the gateway so sensitive actions require authorization before execution, or disable those functions for the session.
 
 ## Error Handling
 
@@ -44,13 +44,13 @@ Produce a session that feels natural to the user, that handles interruptions and
 - The user says "goodbye" or pushes a close button.
 - An end-of-turn event finishes a response, not the session. Keep the WebSocket open until the user or application explicitly ends the session.
 - A timeout is reached.
-- A cost cap is reached.
+- The agreed duration limit or estimated spending budget is reached.
 
-The agent must close the session cleanly, store the transcript (if any), charge the user, and log the conversation.
+Close the session cleanly. Store transcripts or logs only when required and authorized, according to the application's retention policy. Check recorded AIVAX usage; do not independently charge an end user unless the application's billing flow requires it.
 
 ## Cost Awareness
 
-Realtime voice is priced per token, by modality. A 30-minute conversation can cost more than a chat equivalent. Set a max duration and a max cost with the user before opening a long session.
+Realtime voice is priced per token, by modality. A long conversation can cost more than a chat equivalent. Agree on a maximum duration and an estimated spending budget with the user before opening a long session.
 
 ## Validation
 
@@ -58,8 +58,8 @@ Realtime voice is priced per token, by modality. A 30-minute conversation can co
 - The audio round-trip is below the user's latency budget.
 - Tool calls inside the session are dispatched and re-fed correctly.
 - Interruptions are handled gracefully.
-- The session ends within the cost and duration caps.
-- The transcript (if any) is stored.
+- The session respects the configured duration limit, and final recorded usage is checked against the agreed budget; do not promise an exact spending cap.
+- Transcripts or logs are stored only when required and authorized.
 
 ## Escalation
 

@@ -17,13 +17,13 @@ Produce a messages array that the model can act on correctly, that fits the cont
 
 1. Is the task a single-turn prompt with no history? Use a `messages` array with one `user` message. A `system` message is optional but recommended for tone and constraints.
 2. Is the task a multi-turn conversation? Use a `messages` array with the full history, oldest first. Do not collapse the history unless the model context is too small; collapsing loses signal.
-3. Is the task a tool call? Include the assistant message that produced the tool call, the tool result message(s), and the next user or assistant message. Do not interleave unrelated text.
+3. Is the task a tool call? Include the assistant message that produced the tool call, followed by the corresponding tool result messages; submit those messages to obtain the next assistant response. Do not interleave unrelated text.
 4. Is the task structured output? Add a `system` message that names the desired schema. The schema also lives in `response_format` or `response_schema`, but the system message is the place to tell the model what the JSON is for.
 5. Is the task sensitive (PII, regulated content, customer data)? Avoid putting it in the system message if a system message would be cached for a different user. Keep the sensitive content in the user message.
 
 ## Message Construction Rules
 
-- **Order**: oldest first. The most recent user message is the last element.
+- **Order**: oldest first. Keep messages in chronological order: a tool result message always follows the assistant message that contains the matching tool call.
 - **Roles**: `system`, `user`, `assistant`, `tool`, and (for some reasoning models) a reasoning part inside `assistant`. Do not invent roles.
 - **Tool messages**: the `tool` role message has `tool_call_id` matching the assistant's `tool_calls[i].id`, and `content` is the tool result. Do not include unrelated text in a tool message.
 - **Multimodal content**: `content` may be a string or an array of parts. Each part has a `type` (`text`, `image_url`, `video_url`, `input_audio`, `file`). See `references/multimodal/`.

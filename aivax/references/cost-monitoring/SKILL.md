@@ -50,7 +50,7 @@ For a `Custom` account, confirm account-specific terms with the authorized admin
 ## Cost Discipline
 
 - Never recommend a model swap if the alternative lacks the required capability, context window, modality, or tool behavior.
-- Never recommend a cheaper gateway for a production workload that is currently passing quality checks.
+- Recommend a cheaper production configuration only when it meets the required capabilities and the agreed quality bar. Obtain approval before applying it, and validate representative workloads afterward.
 - Never delete a collection, reset a batch job, or pause an active job without explicit user approval.
 - Never raise a rate limit or a quota without first finding the bottleneck.
 

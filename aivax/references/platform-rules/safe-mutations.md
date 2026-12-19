@@ -4,12 +4,12 @@ Follow this contract for AIVAX account mutations unless a resource-specific exce
 
 ## Required Sequence
 
-1. **Read current state.** Always `GET` the resource first. Confirm the ID is correct, the resource exists, and the current payload matches what the agent thinks it should be.
+1. **Read current state.** Before updating or deleting, `GET` the resource first: confirm the ID is correct, the resource exists, and the current payload matches what the agent thinks it should be. Before creating, inspect the parent resource or the relevant listing and confirm the intended configuration instead.
 2. **Identify the exact target resource ID.** Never mutate by name; resolve to ID through the relevant list endpoint.
 3. **Classify the change.** Reversible, destructive, cost-sensitive, or customer-facing. A change can be more than one.
 4. **Export or copy current configuration** when rollback matters: gateway rewrites, skill imports, collection resets, batch workflow edits that alter validation, account or salt changes, production model swaps.
 5. **Patch only the fields that should change.** For shallow-merge endpoints, do not send a copied full object unless the user asked for a full replacement and you verified the shape.
-6. **Verify resource state after the mutation.** `GET` again and confirm the change landed only where intended.
+6. **Verify resource state after the mutation.** After creating or updating, `GET` again and confirm the change landed only where intended. After deleting, verify that it is no longer accessible or listed, using the resource-specific contract.
 7. **Validate through the relevant product path.** Gateway: a real or test conversation. RAG: `/api/v2/query` or a transaction. Chat client: a session or talk URL. Batch: items view or export. Skill: gateway attachment and a test conversation. Cost: re-check usage after the next window.
 8. **Report what changed, what was verified, and what risk remains.** Include resource IDs, request IDs, and the next observation window.
 

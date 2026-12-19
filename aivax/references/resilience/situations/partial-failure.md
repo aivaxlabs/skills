@@ -13,11 +13,12 @@ Leave the account in a state that is either fully consistent with the user's goa
 
 ## Decision Tree
 
-1. Is the failed stage's effect reversible? If yes, roll back the completed stages. This is the safest path.
+1. What is the actual state of the failed stage and of each completed stage? Inspect it; do not assume that a call that failed client-side had no effect.
 2. Is the failed stage optional (the pipeline can still meet the user goal without it)? Skip it. Document the skip.
-3. Is the failed stage's effect not reversible (e.g. an external side effect, a sent message, a published web chat talk URL)? The pipeline cannot be rolled back. Mark the state as partial and surface the partial result to the user.
-4. Is the failed stage's effect idempotent (re-running it produces the same outcome)? Retry. See `situations/idempotent-retry.md`.
-5. None of the above? Stop. Do not continue. Surface the partial state and ask the user.
+3. Can the failed stage be retried safely? Retry only when the error is retryable and repeating the stage is safe. See `situations/idempotent-retry.md`.
+4. Is recovery not possible and are the completed stages reversible, with their pre-state known? Roll them back. This is the safest path.
+5. Did any completed stage produce an irreversible effect (an external side effect, a sent message, a published web chat talk URL)? The pipeline cannot be rolled back. Mark the state as partial and surface the partial result to the user.
+6. None of the above? Stop. Do not continue. Surface the partial state and ask the user.
 
 ## Actions
 

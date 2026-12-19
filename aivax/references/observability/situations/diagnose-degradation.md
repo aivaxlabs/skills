@@ -24,7 +24,7 @@ Identify the dominant cause of the degradation, connect it to a resource or a se
    - **Output length**: is the model emitting longer responses? Is `maxCompletionTokens` higher than needed?
    - **Provider behavior**: has the provider changed pricing, latency, or availability? Check the model catalog.
    - **Channel behavior**: has the chat client's session settings changed? Debounce, scheduled continuations, audio synthesis?
-   - **Batch load**: is a batch job running that consumes subscription reserve? Pause or finish the job.
+   - **Batch load**: is a batch job running that consumes subscription reserve? If pausing or stopping it could help, propose that action and obtain explicit approval before changing the job.
 4. Classify the dominant cause. One cause usually dominates; the others are usually correlated.
 5. Propose the smallest change. Order by safety and behavior risk.
 6. Get explicit approval before any mutation.

@@ -13,9 +13,9 @@ Goal: show retrieval evidence without guessing.
 GET /api/v1/collections/<collection-id>
 ```
 
-3. Replay the terms and filter. For semantic search, use a low enough `minScore` to inspect candidates. For filter-only requests, results are newest first with `score: 1`; changing the reranker or `minScore` does not improve that lookup.
+3. Replay the request using the same API version, terms, filter, and sort. For semantic search, use a low enough `minScore` to inspect candidates. For v2 filter-only retrieval, use browse; it has no relevance score, so changing the reranker or `minScore` does not improve that lookup.
 4. Compare exact wording, user-like wording, and ambiguous wording while keeping the filter fixed. Use a separate filter-only lookup to isolate eligibility from relevance.
-5. Inspect document IDs, scores, content, metadata, and `timestamps.createdAt`/`timestamps.updatedAt`. Check `referencedDocuments` separately if included: the filter is not reapplied to them.
+5. Inspect document IDs, scores, content, metadata, and the dates of the version you are reading. In v2, dates are on each document (`createdAt`, `updatedAt`, `indexedAt`); in the legacy API they are under `timestamps`. Check references separately if included: the filter is not reapplied to them.
 6. Inspect recent RAG transactions if this came from a real gateway conversation.
 
 ## Report

@@ -9,6 +9,7 @@ Keep credentials fresh, scoped, and auditable, without disrupting running servic
 ## Preconditions
 
 - The account is configured.
+- The agent has an account-management credential with `ManagementKeys`. A private integration key cannot list, create, or delete API keys; use an authorized management session instead.
 - The agent knows the intended use of the key (server-side vs. client-side, scope, lifetime).
 - The agent has confirmed with the user when the change is destructive (deleting a key, rolling the salt).
 
@@ -65,7 +66,7 @@ The operation is irreversible. All existing worker and integration validation se
 ## Failure Modes
 
 - The new key does not work: the type is wrong, the expiration is too short, or the label is invalid. Inspect the error.
-- The old key is deleted before the new key is validated: the application is locked out. Restore from the secret manager backup.
+- The old key is deleted before the new key is validated: the application is locked out. A deleted key is revoked server-side and cannot be reactivated, so a backup of the old value will not restore access. Create another key using an authorized management credential, update the application's secret store, and validate the replacement end-to-end.
 - The salt roll is partial: services that depend on the old nonce fail. Coordinate the roll.
 
 ## Escalation

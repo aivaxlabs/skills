@@ -48,7 +48,7 @@ JSON Healing is AIVAX's automatic correction loop. When the model produces inval
 - The model emits JSON wrapped in a markdown code block: AIVAX usually extracts it, but if not, add a system message: "Return only the JSON object. Do not wrap it in markdown."
 - The model emits extra prose around the JSON: same remedy.
 - The model emits an empty object: usually a token limit. Lower the prompt size or switch to a larger context window.
-- JSON Healing retries exceed the attempt limit: surface the partial JSON and the last validation error to the user. The retry budget was the cost cap.
+- JSON Healing retries exceed the attempt limit: report the returned error without inventing partial JSON or validation details. If appropriate and within the user's cost budget, simplify the schema or change the prompt before another attempt.
 
 ## Escalation
 

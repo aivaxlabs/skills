@@ -14,7 +14,7 @@ Choose whether omission is acceptable, inspect segment quality, and pass only re
 ## Decision Tree
 
 1. Is each source already focused and self-contained? Skip segmentation and ingest directly.
-2. Must all source content remain represented? Use `sanitize: false` (the default). It follows structural and semantic boundaries in source order without sliding overlap; do not treat the output as a byte-for-byte copy because whitespace and formatting can be normalized.
+2. Must all source content remain represented? Use `sanitize: false` (the default) to avoid LLM-based content filtering. It is not a lossless guarantee: formatting can be normalized and some input structures may lose content. Preserve the source and verify coverage; when complete preservation is mandatory, prepare and validate chunks in the application.
 3. Is removing irrelevant material acceptable? Use `sanitize: true` only then. It uses a language model and may omit frontmatter, references, or passages unsuitable for standalone retrieval; review the omissions.
 4. Are custom boundaries, overlap, or exact formatting required? Prepare the chunks in the application. The endpoint does not accept a model, chunk-size, overlap, language, or structure parameter.
 
