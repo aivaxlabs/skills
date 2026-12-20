@@ -20,7 +20,7 @@ Use this sub-skill to:
 - List pending, activated, or failed one-time schedules and recurring tasks for a web chat client.
 - Inspect one schedule or recurring task before cancelling it.
 - Cancel a schedule or recurring task the user no longer wants.
-- Review recently inactive users: users who received a scheduled message in the last 7 days but did not reply since.
+- Review recently inactive users: users with a scheduled activation in the last 7 days who did not reply since. The list is derived from activation time, not confirmed delivery; check the schedule's `activationResult` before concluding a message was sent.
 
 Do not use this sub-skill to create a schedule; creation happens through model gateway tools, not through this API. Do not use it to edit the chat client itself; use `references/web-chat/` for that.
 
@@ -32,11 +32,11 @@ Do not use this sub-skill to create a schedule; creation happens through model g
 - `DELETE .../hook-schedules/schedules/<id>`: cancel one one-time schedule. Returns 404 when the schedule does not belong to the client.
 - `DELETE .../hook-schedules/recurring/<id>`: cancel one recurring task. Returns 404 when the task does not belong to the client.
 
-The list response marks each one-time schedule with a derived `state` of `Pending`, `Activated`, or `Failed`. The get operations return the raw activation fields instead.
+The list response marks each one-time schedule with a derived `state` of `Pending`, `Activated`, or `Failed`: `Activated` only means the activation result does not start with `Failed: `. In-pipeline failures can have other messages (for example `Insufficient balance for host account` or `No response generated`). The get operations return the raw `activationResult`; read it to tell a skip, an in-pipeline failure, or a delivery.
 
 Every operation requires the web chat client to belong to the authenticated account: a client owned by another account returns 403, and an unknown client ID returns 400, before the schedule or task ID is checked.
 
-A schedule skipped at activation time, for example because the owning account is unavailable or the user stopped interacting, is not sent and its `activationResult` starts with `Skipped:`. The list still derives `state` `Activated` for it, so read the get operation to tell a skip from a delivery.
+A schedule skipped at activation time, for example because the owning account is unavailable or the user stopped interacting, is not sent and its `activationResult` starts with `Skipped:`. The list still derives `state` `Activated` for it, so read the get operation to tell a skip or failure from a delivery.
 
 ## Safety
 

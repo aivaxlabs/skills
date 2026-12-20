@@ -13,7 +13,7 @@ Resolve the exact item under the owning web chat client, confirm it with a get, 
 
 ## Decision Tree
 
-1. One-time schedule or recurring task? List with `GET .../hook-schedules` (optionally `?external-user-id=` to scope to one user) and read the derived `state` (`Pending`, `Activated`, `Failed`) plus `cronExpression`, `nextActivation`, and `executionCount` for recurring tasks.
+1. One-time schedule or recurring task? List with `GET .../hook-schedules` (optionally `?external-user-id=` to scope to one user) and read the derived `state` (`Pending`, `Activated`, `Failed`) plus `cronExpression`, `nextActivation`, and `executionCount` for recurring tasks. The list `state` is derived and `Activated` does not prove delivery; the get operation returns the raw `activationResult` to tell a skip, an in-pipeline failure, or a delivery.
 2. Confirm the candidate with the matching get: `GET .../schedules/<id>` or `GET .../recurring/<id>`. A 404 means the ID does not belong to this client; a 403 means the client belongs to another account. Neither is a system error.
 3. Cancel only with explicit user approval: `DELETE .../schedules/<id>` or `DELETE .../recurring/<id>`. Cancellation is irreversible.
 4. Confirm the item no longer appears in the list response.

@@ -46,7 +46,7 @@ The default workflow and the global safety rules live in `SKILL.md`. Follow them
 
 Public model names are `@provider/model-name`, lowercase. `provider` is the creator organization, not the host that serves the request. Send the `name` from `aivax_list_models` or the matching `GET /api/v1/information/*-models.json`. Do not invent a slug, and do not put a hosting or routing provider in the prefix.
 
-- An alias ends with a `:marker` and points to one model. `:latest` tracks the newest version of that family. `@model-router/` is reserved for cross-family routing aliases. A `:marker` on a non-alias name is a mode of that same model (currently `:pro`).
+- An alias ends with a `:marker` and points to one model. `:latest` tracks the newest version of that family. `@model-router/` is reserved for cross-family routing aliases; an alias can be retargeted (for example, `@model-router/google:budget` now resolves to Gemini Helium instead of Gemini 4 Hydrogen), so read `routingModel` in `GET /api/v1/information/models.json` or the alias description when the target matters. To keep a specific model and its pricing, use its concrete `@provider/model` name. A `:marker` on a non-alias name is a mode of that same model (currently `:pro`).
 - Reranker selectors `none`, `lexical`, `rrf`, and `smart` stay unprefixed. Do not rename embedding model names; that re-queues documents.
 - Public catalogs, MCP model listings, and chat-completion responses do not include upstream provider model IDs or provider base URLs. Route with `routingTag` or `tag`, not an upstream ID.
 - If an existing configuration uses a retired name, look up its replacement in the current catalog for that modality before updating it. Do not guess the replacement by changing the prefix.
