@@ -38,7 +38,7 @@ A gateway has:
 - `parameters`: the configuration object. Most parameters are at the top level of `parameters`; some are nested (e.g. `moderationParameters`).
 - `parameters.baseAddress`: `@integrated` for AIVAX managed models, or an external OpenAI-compatible endpoint.
 - `parameters.modelName`: a model returned by `aivax_list_models` or a gateway slug (private keys only).
-- `parameters.routingOption` and `parameters.allowedProviders`: integrated-model provider selection; defaults are `Balanced` and `["*"]`. Provider tags are tried in order, and `"*"` allows any provider. See `references/text-inference/model-catalog.md` before restricting providers.
+- `parameters.routingOption` and `parameters.allowedProviders`: integrated-model provider selection. `routingOption` is nullable: `null` inherits the account's `defaultRoutingOption`, which falls back to `Balanced` only when the account sets none — so an explicit `Balanced` is not the same as inheriting, and do not rewrite a `null` inheriting value to `Balanced` when patching unrelated fields. `allowedProviders` defaults to `["*"]`. Provider tags are tried in order, and `"*"` allows any provider. See `references/text-inference/model-catalog.md` before restricting providers.
 - `parameters.systemInstruction`: the base behavior of the gateway.
 - `parameters.knowledgeCollections`: collection IDs queried before model call.
 - `parameters.rerankerName`: the reranker for RAG. Default is Reflex (`@aivax/reflex:latest`). See `references/rerankers/`.
