@@ -30,7 +30,7 @@ Do not use it for:
 - `memory_save`: omit `id` to create; `id` plus `content` replaces; `id` plus `expiresInDays` without `content` changes only the expiration; `id` alone deletes. Expiration is optional; expired memories stop appearing in search and are removed automatically.
 - `memory_search`: provide exactly one of `query` (semantic) or `filter` (a document filter, newest first). Memories are never preloaded, so the model must search. Results carry the memory ID, content, and its dates.
 
-Memories are RAG documents: a new or changed memory is searchable only after indexing finishes (longer under backlog), and writes and searches use the RAG embedding allowance or billing, RAG rate limits, and require a positive balance (402 otherwise). Do not store secrets or sensitive personal data.
+Memories are RAG documents: a new memory, or one whose content changed, is searchable only after indexing finishes (longer under backlog). Creating or replacing content uses the RAG embedding allowance or billing and the embedding-insert rate limit. Both `memory_search` modes use the RAG search rate limit, but only a semantic `query` embeds the search text; a `filter`-only search embeds nothing. Deletes and expiration-only updates skip rate limits and reindexing. Every `memory_save` and `memory_search` requires a positive balance (402 otherwise). Do not store secrets or sensitive personal data.
 
 ## Layout (For Auditing)
 

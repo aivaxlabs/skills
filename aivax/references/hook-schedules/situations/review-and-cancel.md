@@ -8,13 +8,13 @@ Resolve the exact item under the owning web chat client, confirm it with a get, 
 
 ## Preconditions
 
-- The owning `<web-chat-id>` is known and belongs to the authenticated account; otherwise every route returns 403.
+- The owning `<web-chat-id>` is known and belongs to the authenticated account.
 - The target is identified by user, time window, reason, or cron pattern — never by a guessed ID.
 
 ## Decision Tree
 
-1. One-time schedule or recurring task? List with `GET .../hook-schedules` (optionally `?external-user-id=` to scope to one user) and read the derived `state` (`Pending`, `Activated`, `Failed`) plus `cronExpression`, `nextActivation`, and `executionCount` for recurring tasks. The list `state` is derived and `Activated` does not prove delivery; the get operation returns the raw `activationResult` to tell a skip, an in-pipeline failure, or a delivery.
-2. Confirm the candidate with the matching get: `GET .../schedules/<id>` or `GET .../recurring/<id>`. A 404 means the ID does not belong to this client; a 403 means the client belongs to another account. Neither is a system error.
+1. One-time schedule or recurring task? List with `GET .../hook-schedules` (optionally `?external-user-id=` to scope to one user) and check `state` for one-time schedules or `cronExpression`, `nextActivation`, and `executionCount` for recurring tasks. Neither `Activated` nor execution counts prove delivery.
+2. Confirm the candidate with the matching get: `GET .../schedules/<id>` or `GET .../recurring/<id>`. Only the one-time schedule GET returns `activationResult`; check it for skips or failures.
 3. Cancel only with explicit user approval: `DELETE .../schedules/<id>` or `DELETE .../recurring/<id>`. Cancellation is irreversible.
 4. Confirm the item no longer appears in the list response.
 
@@ -39,9 +39,10 @@ DELETE /api/v1/web-chat-clients/<web-chat-id>/hook-schedules/recurring/<id>
 
 - Cancelling by guessed ID: always resolve from list or get first.
 - Cancelling under the wrong client: the route is client-scoped; re-resolve under the right `<web-chat-id>`.
-- A 403 on every route: the API key belongs to a different account than the client; use the owning account's key instead of retrying.
+- 404 for a schedule or 400 with `Recurring task not found.`: recheck both IDs. The item may be missing or belong to another client.
+- 403: check the error message, client ownership and key permissions (`ResourcesRead` for GET, `ResourcesWrite` for DELETE).
 
 ## Limits
 
 - No creation endpoint exists on this module; creation happens through model gateway tools.
-- The list `state` field is derived; the get operations return raw activation fields.
+- The one-time schedule `state` in the list is derived.

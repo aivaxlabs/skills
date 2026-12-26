@@ -29,14 +29,16 @@ Do not use this sub-skill to create a schedule; creation happens through model g
 - `GET /api/v1/web-chat-clients/<web-chat-id>/hook-schedules`: list `webChat` (id, name), `inactiveUsers`, `schedules`, and `recurringTasks`. Accepts an optional `?external-user-id=` query parameter to restrict schedules and recurring tasks to one user.
 - `GET .../hook-schedules/schedules/<id>`: return one one-time schedule (`scheduledTime`, `reason`, `context`, activation fields).
 - `GET .../hook-schedules/recurring/<id>`: return one recurring task, including `cronExpression`, `executionCount`, `maxExecutions`, `lastActivation`, and `nextActivation`.
-- `DELETE .../hook-schedules/schedules/<id>`: cancel one one-time schedule. Returns 404 when the schedule does not belong to the client.
-- `DELETE .../hook-schedules/recurring/<id>`: cancel one recurring task. Returns 404 when the task does not belong to the client.
+- `DELETE .../hook-schedules/schedules/<id>`: cancel one one-time schedule.
+- `DELETE .../hook-schedules/recurring/<id>`: cancel one recurring task.
 
-The list response marks each one-time schedule with a derived `state` of `Pending`, `Activated`, or `Failed`: `Activated` only means the activation result does not start with `Failed: `. In-pipeline failures can have other messages (for example `Insufficient balance for host account` or `No response generated`). The get operations return the raw `activationResult`; read it to tell a skip, an in-pipeline failure, or a delivery.
+For both GET and DELETE, an item missing or belonging to another client returns 404 for a one-time schedule and 400 (`Recurring task not found.`) for a recurring task.
 
-Every operation requires the web chat client to belong to the authenticated account: a client owned by another account returns 403, and an unknown client ID returns 400, before the schedule or task ID is checked.
+The list response marks each one-time schedule with a derived `state` of `Pending`, `Activated`, or `Failed`: `Activated` only means the activation result does not start with `Failed: `. In-pipeline failures can have other messages (for example `Insufficient balance for host account` or `No response generated`). Only the one-time schedule GET returns `activationResult`. Recurring task dates and counters do not confirm delivery.
 
-A schedule skipped at activation time, for example because the owning account is unavailable or the user stopped interacting, is not sent and its `activationResult` starts with `Skipped:`. The list still derives `state` `Activated` for it, so read the get operation to tell a skip or failure from a delivery.
+An unknown client ID can also return 400. On 403, check both client ownership and key permissions (`ResourcesRead` for GET, `ResourcesWrite` for DELETE).
+
+A schedule skipped at activation time, for example because the owning account is unavailable or the user stopped interacting, is not sent and its `activationResult` starts with `Skipped:`. The list still derives `state` `Activated` for it, so check the full result for skips or failures before reporting an outcome.
 
 ## Safety
 
@@ -45,7 +47,7 @@ A schedule skipped at activation time, for example because the owning account is
 
 ## Validation
 
-- The inspected schedule or task belongs to the `<web-chat-id>` in the route; a 404 means a wrong schedule or task ID under that client, and a 403 means the client belongs to another account. Neither is a system error.
+- The inspected schedule or task belongs to the `<web-chat-id>` in the route. On error, check the response message and both IDs rather than inferring the cause from the status alone.
 - After a cancel, the item no longer appears in the list response.
 - The trace ID is preserved.
 

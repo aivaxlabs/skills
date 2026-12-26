@@ -64,10 +64,11 @@ AIVAX errors fall into a small number of classes. The agent should classify befo
 
 ### OpenAI-Compatible Error Codes And Streams
 
-- For chat-completions HTTP exception responses, `error.code` is `invalid_request_error` for client failures, `service_unavailable` for dependency failures, or `server_error` for unexpected AIVAX failures.
-- `POST /v1/responses` errors carry `error.type` (`invalid_request_error` or `server_error`) and `error.code`; an upstream failure uses `server_is_overloaded`. A failed stream emits an `error` event, then `response.failed`, then `[DONE]`.
+- For chat-completions HTTP exception responses, `error.code` uses vendor-neutral values for the failures AIVAX recognizes: `context_length_exceeded` (context overflow), `content_policy_violation`, `invalid_request_error` (client rejection), `overloaded`, `stream_read_timeout`, `gateway_request_timeout`, and `service_unavailable` (dependency or route unavailable). Unrecognized failures keep the provider's own code; unexpected AIVAX failures use `server_error`.
+- For context overflow, `error.code` is `context_length_exceeded` while `error.type` keeps the provider term (`context_too_large` or `context_length_exceeded`); check both fields.
+- `POST /v1/responses` errors carry `error.type` and `error.code`; an upstream failure uses `server_is_overloaded` unless it is one of the recognized normalized failures. A failed stream emits an `error` event, then `response.failed`, then `[DONE]`.
 - `POST /v1/messages` errors use `{ "type": "error", "error": { "type", "message" } }` with `invalid_request_error`, `overloaded_error` (upstream), or `api_error`. A failed stream emits an SSE `error` event. Non-stream upstream failures can include `Retry-After`.
-- A stream that receives no data from the provider for 180 seconds fails with code `stream_idle_timeout`. Use HTTP status to distinguish auth, balance, permission, and rate-limit cases within `invalid_request_error`.
+- A stream that receives no data from the provider for 180 seconds fails with code `stream_read_timeout`; a provider request or first-token timeout fails with `gateway_request_timeout`. `RESOURCE_EXHAUSTED` is normalized to `rate_limit_error` and should not be retried immediately. Use HTTP status to distinguish auth, balance, permission, and rate-limit cases within `invalid_request_error`.
 - Once chat-completion streaming starts, inspect error chunks even after a successful HTTP status. A chunk can contain `finish_reason: "error"` and an `error` object before `[DONE]`; its code may be provider-specific. Neither the initial status nor `[DONE]` proves successful generation.
 
 ### Tool or MCP Failure (tool or MCP surfaced inside a chat completion)
