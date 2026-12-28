@@ -42,8 +42,8 @@ Do not use this sub-skill for:
 - **List Directory** (`GET listing`): returns entries with name, directory flag, size in bytes (null for directories), and UTC creation and modification timestamps. Returns 404 when the directory does not exist.
 - **Download File** (`GET file`): returns the raw file contents. Returns 404 when the file does not exist.
 - **Get File Details** (`GET file/details`): returns name, size, UTC timestamps, MIME type, and plain-text detection. Returns 404 when the file does not exist.
-- **Get File Public Address** (`GET file/public-address`): creates a temporary public download URL for one file. Returns the file name, size, and public URL. Returns 404 when the file does not exist.
-- **Upload File** (`POST file`): writes the raw request body to the destination path, creating or replacing the file.
+- **Get File Public Address** (`GET file/public-address`): creates a temporary public download URL for one file. The URL streams from the open file rather than a copy, so do not assume what it serves after the file changes; generate a new address after replacing the file. The address stays valid for 30 minutes after generation and after each access; each download renews it, while merely sharing the URL does not. Returns the file name, size, and public URL. Returns 404 when the file does not exist.
+- **Upload File** (`POST file`): writes the raw request body to the destination path, creating the file or replacing an existing one. Replacement cannot be undone, so confirm the exact `path` with the user before uploading over an existing file, and do not assume the write succeeds while a public address for that file is open; OS file sharing can reject it.
 - **Create Directory** (`POST directory`): creates the directory path inside the sandbox.
 - **Delete File** (`DELETE file`): deletes one file. Returns 404 when the file does not exist.
 - **Delete Directory** (`DELETE directory`): recursively deletes a non-root directory and its contents. Root paths are rejected with 400. Returns 404 when the directory does not exist.
@@ -52,7 +52,8 @@ Do not use this sub-skill for:
 
 - The sandbox is isolated per account plus shell user ID. Never assume a path visible under one `X-Shell-User-Id` exists under another.
 - Deleting a directory is recursive and cannot be undone. Deleting any file or directory requires explicit user approval; state the exact `path` and the shell user ID before calling.
-- A public address exposes the file to anyone with the URL. Generate one only when the user explicitly asked to share the file, and say so in the response.
+- A public address exposes the file to anyone with the URL. Generate one only when the user explicitly asked to share the file, and say so in the response. The address stays valid for 30 minutes after generation and after each access; each download renews it, but merely sharing the URL does not. It streams from the open file, not a copy, so after the file changes do not assume what an already-issued URL serves.
+- Uploading over an existing file replaces its content and cannot be undone. Confirm the exact `path` with the user before replacing a file, never replace a file to fix a wrong-path or wrong-shell-user mistake, and do not assume the replacement succeeds while a public address for the file is open.
 
 ## Validation
 
@@ -65,6 +66,7 @@ Do not use this sub-skill for:
 
 - The upload endpoint declares a request size cap in its description, but the handler has no local size validation; global enforcement may still apply. Check Plans and Limits for the current value.
 - The sandbox root cannot be deleted; root delete attempts return 400.
+- A public address expires 30 minutes after generation or after its last access, whichever is later; each download renews it for another 30 minutes, while merely sharing the URL does not. It streams from the open file, not a copy, so its content after the file changes is not guaranteed; generate a new address instead of assuming what an issued URL serves.
 - Nonexistent files and directories return 404 on read, details, public-address, and delete calls.
 
 ## Escalation
