@@ -31,7 +31,7 @@ Do not use this sub-skill to investigate spend behind an alert or to audit conve
 
 ## Notification Types
 
-The `type` field is a string and new types can appear; do not hard-code an exhaustive list. Types produced by the platform include `LowBalanceNotification`, `DeprecatedModelsNotification`, `FreeAccountInactivityNotification`, `WeeklyTestingSummary`, `SubscriptionRenewalFailureNotification`, `AdministrativeNotification`, `AgenticTestFailure` (a test reached its `notification_threshold` of consecutive failed runs), `AgenticTestRecovery` (a successful run after that streak, when `recovery_notification` is on), and `AgenticTestRepeatedFailures` (three consecutive failed runs, when the repeated test failures preference is on). Which preferences generate them (low balance, deprecated models, weekly testing summary, repeated test failures) are `parameters.notifications` settings, edited through `references/account/`.
+The `type` field is a string and new types can appear; do not hard-code an exhaustive list. Types produced by the platform include `LowBalanceNotification`, `DeprecatedModelsNotification`, `FreeAccountInactivityNotification`, `WeeklyTestingSummary`, `SubscriptionRenewalFailureNotification`, `AdministrativeNotification`, `AgenticTestFailure` (a test reached its `notification_threshold` of consecutive failed runs), `AgenticTestRecovery` (a successful run after that streak, when `recovery_notification` is on), and `AgenticTestRepeatedFailures` (three consecutive failed runs, when the repeated test failures preference is on). Which preferences generate them (announcements, low balance, deprecated models, weekly testing summary, repeated test failures) are `parameters.notifications` settings, edited through `references/account/`. The one-click unsubscribe link in optional e-mails turns off announcements and the other optional alerts (low balance, deprecated models, weekly testing summary, repeated test failures) while keeping security, billing, and essential account messages; it does not delete already-delivered notifications, and re-enabling happens in Account → Notifications.
 
 ## Notification Tags
 
@@ -46,6 +46,7 @@ The `tags` field is an array of strings, empty when the notification carries no 
 ## Limits
 
 - No separate delete or dismiss operation is exposed. If the IDs for a selective update are missing, ask for them instead of listing notifications.
+- Administrative announcements can carry buttons and images and can be scheduled for later dispatch, but that authoring surface is internal; from this skill, treat an announcement as a delivered `AdministrativeNotification` and do not promise scheduling or media controls.
 - Only the minimal summary fields are returned; full delivery or audit history is not available here.
 
 ## Escalation

@@ -8,9 +8,9 @@ Produce a function definition the model calls for the right triggers and skips o
 
 ## Preconditions
 
-- The user action the function exposes is stable, narrow, and owned by your app.
+- The action the function exposes is stable and narrow; HTTP actions are owned by your app.
 - The gateway that will expose the function is known.
-- The callback URL and authentication approach exist or are planned (never shown to the model).
+- For HTTP functions, the callback URL and authentication approach exist or are planned (never shown to the model).
 
 ## Decision Tree
 
@@ -45,6 +45,8 @@ Inline form on the gateway:
 ```
 
 Sourced form: `protocolFunctionSources` holds URL strings; each endpoint answers `GET` with `{ "functions": [...] }` using the same object shape (`name`, `description`, `callbackUrl`, optional `headers`, `contentFormat`).
+
+Collection specialist: define a protocol function with `callbackUrl` such as `aivax://query-collection?collection-id=<uuid>&top=5&min=0.4`. It searches the specified collection internally, so no HTTP callback or nonce is needed. Its fixed `contentFormat` is an object with one required string property, `query`; customize the property and function descriptions to guide the model. Define one function per collection. See the [specialist documentation](https://docs.aivax.net/docs/tools/protocol-functions/#specialist-functions) for options.
 
 ## Validation
 

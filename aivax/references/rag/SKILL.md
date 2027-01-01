@@ -50,11 +50,11 @@ Do not use this sub-skill for:
 - `POST /api/v2/query/browse`: list indexed documents in a fixed order, optionally filtered, without semantic search.
 - `POST /api/v1/query`: deprecated semantic search or filter-only retrieval. Returns documents with scores in `data`.
 - `POST /api/v1/answer`: answer generation. Returns a generated answer that cites the evidence.
-- `GET /api/v1/collections`: list collections.
+- `GET /api/v1/collections`: list collections. Sending `page`, `per-page`, or `tags` switches to the paginated form (`data.items` plus `data.pagination` with `currentPage`, `items`, `hasMore`); without them it returns a bare array. `tags` is a URL-encoded JSON array of organization tags that must all match.
 - `POST /api/v1/collections`: create an empty collection from `collectionName` with optional `context` and `tags`.
 - `GET /api/v1/collections/<id>`: view a collection.
 - `GET /api/v1/collections/<id>/export.jsonl`: export all documents as JSONL.
-- `GET /api/v1/collections/<id>/documents`: browse documents (query `filter`, `order_by`, `state`). Items carry `id`, `createdAt`, `updatedAt`, `name`, `reference`, `tags`, `contentsPreview`, `indexState`, and `approximateTokenCount` (an estimate from text length, useful for spotting documents that need segmentation).
+- `GET /api/v1/collections/<id>/documents`: browse documents (query `filter`, `order_by`, `state`). Items carry `id`, `createdAt`, `updatedAt`, `name`, `reference`, `tags`, `contentsPreview`, `indexState`, and `approximateTokenCount` (an estimate from text length, useful for spotting documents that need segmentation). Sending `page`, `per-page`, or `tags` switches to the paginated form (`data.items` plus `data.pagination` with `currentPage`, `items`, `hasMore`); `tags` is a URL-encoded JSON array of exact document tags that must all match, combined with any `-t` filter tags.
 - `GET /api/v1/collections/<id>/documents/<document-id>`: view one document.
 - `GET /api/v1/collections/<id>/transactions`: list recent, low-quality, or high-quality transactions. Transactions are recorded only while the account's `allowRagLogging` is on (`references/account/`).
 - `GET /api/v1/collections/<id>/transactions/<transaction-id>`: view one transaction in detail.

@@ -74,7 +74,7 @@ The response `id` and `choices[].message.id` are the AIVAX id of the assistant m
 
 For integrated models, the response includes the serving provider's routing tag in `provider`, next to `model`, including streamed chunks. BYOK gateways return `provider: null`. Use this observed value rather than inferring the provider from the requested model name. Public catalogs and responses do not include upstream provider model identifiers or provider base URLs. Do not read a removed `model_name` or `providerModel` field.
 
-Recent catalog additions to confirm with `aivax_list_models` before use: `@z-ai/glm-5.3-flashx-legal` (legal-domain text model with image and video input, tools, and reasoning efforts `max`, `high`, `low`), `@particle-ai/particle-1` (coding model with image input, tools, and reasoning efforts `max`, `xhigh`, `high`, `medium`, `low`, `minimal`, `none`), `@google/gemini-helium`, and `@meta/muse-glimmer-1.5`. Read capabilities, context, and pricing from the catalog. See `model-catalog.md`.
+Recent catalog additions to confirm with `aivax_list_models` before use: `@z-ai/glm-5.3-flashx-legal` (legal-domain text model with image and video input, tools, and reasoning efforts `max`, `high`, `low`), `@particle-ai/particle-1` (coding model with image input, tools, and reasoning efforts `max`, `xhigh`, `high`, `medium`, `low`, `minimal`, `none`), `@google/gemini-4-helium` (legacy `@google/gemini-helium` still resolves), and `@meta/muse-glimmer-1.5`. Read capabilities, context, and pricing from the catalog. See `model-catalog.md`.
 
 ## Minimal Tool-Call Loop
 
